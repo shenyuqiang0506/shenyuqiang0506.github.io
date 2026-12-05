@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2022 408 真题可视化：顺序存储二叉树判定 BST</title>
+<style>
+  :root {
+    --bg: #eef4f8;
+    --card: #ffffff;
+    --border: #d7e3ec;
+    --text: #0f172a;
+    --muted: #64748b;
+    --deep-blue: #0b2545;
+    --tech-blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --deep-teal: #0f4c5c;
+    --teal: #0d9488;
+    --teal-soft: #ecfdf5;
+    --cyan: #0891b2;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 13px;
+    --shadow: 0 4px 16px rgba(11, 37, 69, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 10px 14px 16px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* 顶部标题与交互控制栏 */
+  .topbar {
+    background: linear-gradient(135deg, #0b2545 0%, #0f4c5c 100%);
+    color: #ffffff;
+    border-radius: var(--radius);
+    padding: 11px 16px;
+    box-shadow: 0 6px 20px rgba(11, 37, 69, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .topbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: all 0.18s ease;
+  }
+
+  .back-link:hover {
+    background: rgba(20, 184, 166, 0.28);
+    border-color: rgba(94, 234, 212, 0.65);
+    color: #99f6e4;
+  }
+
+  .badge-year {
+    background: rgba(20, 184, 166, 0.25);
+    border: 1px solid rgba(94, 234, 212, 0.55);
+    color: #99f6e4;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+
+  .brand h1 {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+
+  /* 预设样例按钮组 */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.09);
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .preset-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .preset-btn.active {
+    background: #14b8a6;
+    border-color: #5eead4;
+    color: #042f2e;
+    box-shadow: 0 2px 10px rgba(20, 184, 166, 0.35);
+  }
+
+  /* 播放控制行 */
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    background: #2563eb;
+    border-color: #60a5fa;
+  }
+
+  .btn-next:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+
+  .btn-play {
+    background: #0d9488;
+    border-color: #5eead4;
+    min-width: 96px;
+    justify-content: center;
+  }
+
+  .btn-play:hover:not(:disabled) {
+    background: #0f766e;
+  }
+
+  .btn-play.playing {
+    background: #d97706;
+    border-color: #fde68a;
+  }
+
+  .speed-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+
+  .speed-box input[type="range"] {
+    width: 78px;
+    accent-color: #2dd4bf;
+    cursor: pointer;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kbd-hint {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .step-pill {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  .result-pill {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+  }
+
+  .result-pill.res-true {
+    background: #10b981;
+    color: #022c22;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+  }
+
+  .result-pill.res-false {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+  }
+
+  /* 通用卡片 */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--deep-blue);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--deep-teal);
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: "Consolas", monospace;
+  }
+
+  /* 1. 顺序存储数组条 */
+  .array-card {
+    padding: 10px 14px 12px;
+  }
+
+  .array-stage {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 38px;
+    padding-bottom: 4px;
+  }
+
+  .array-arc-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 44px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .array-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    min-width: max-content;
+    position: relative;
+    z-index: 2;
+  }
+
+  .arr-slot {
+    flex: 1 0 56px;
+    min-width: 56px;
+    max-width: 92px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.22s ease;
+  }
+
+  .arr-idx {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .arr-box {
+    width: 100%;
+    height: 38px;
+    border-radius: 9px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    transition: all 0.22s ease;
+    position: relative;
+  }
+
+  .arr-slot.is-empty .arr-box {
+    background: #f1f5f9;
+    border-style: dashed;
+    border-color: #cbd5e1;
+    color: #94a3b8;
+    font-size: 12.5px;
+  }
+
+  .arr-empty-sub {
+    font-size: 9px;
+    font-weight: 600;
+    color: #94a3b8;
+    line-height: 1;
+  }
+
+  .arr-slot.st-waiting .arr-box {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  .arr-slot.st-comparing .arr-box {
+    border-color: #0891b2;
+    background: #ecfeff;
+    color: #0e7490;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.24);
+    transform: translateY(-2px);
+  }
+
+  .arr-slot.st-passed .arr-box {
+    border-color: #059669;
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  .arr-slot.st-failed .arr-box {
+    border-color: #dc2626;
+    background: #fef2f2;
+    color: #991b1b;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
+    animation: shakeX 0.42s ease;
+  }
+
+  .arr-slot.is-active .arr-idx {
+    color: #0f4c5c;
+    font-weight: 800;
+  }
+
+  .arr-slot.is-active .arr-box {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.34);
+    transform: translateY(-2px);
+  }
+
+  .arr-slot.st-probe-null .arr-box {
+    border-color: #0d9488;
+    background: #f0fdfa;
+    color: #0f766e;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+  }
+
+  /* 右侧越界虚线格子 */
+  .arr-slot.is-oob {
+    margin-left: 8px;
+    padding-left: 10px;
+    border-left: 2px dashed #cbd5e1;
+    min-width: 96px;
+    max-width: 120px;
+    opacity: 0.48;
+    transition: all 0.25s ease;
+  }
+
+  .arr-slot.is-oob .arr-box {
+    border: 2px dashed #94a3b8;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11.5px;
+    padding: 0 6px;
+  }
+
+  .arr-slot.is-oob.oob-active {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  .arr-slot.is-oob.oob-active .arr-idx {
+    color: #d97706;
+  }
+
+  .arr-slot.is-oob.oob-active .arr-box {
+    border-color: #d97706;
+    background: #fffbeb;
+    color: #b45309;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+  }
+
+  /* 2. 主体三栏网格 */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.18fr 0.72fr 1.12fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1120px) {
+    .main-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    .col-code {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 左栏：二叉树画布 + pre & 中序序列监视器 */
+  .tree-wrap {
+    background: radial-gradient(circle at 50% 0%, #f8fcff 0%, #f1f7fa 100%);
+    border: 1px solid #d7e3ec;
+    border-radius: 11px;
+    min-height: 278px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  svg#treeSvg {
+    width: 100%;
+    height: 282px;
+    display: block;
+  }
+
+  .tree-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 引用变量 int &pre + 中序序列监视器 */
+  .pre-monitor {
+    background: #f8fafc;
+    border: 1px solid #d7e3ec;
+    border-radius: 11px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pre-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pre-badge-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #0b2545, #0f4c5c);
+    color: #ffffff;
+    padding: 5px 12px;
+    border-radius: 9px;
+    box-shadow: 0 3px 10px rgba(15, 76, 92, 0.22);
+    transition: transform 0.25s ease;
+  }
+
+  .pre-badge-card.pulse {
+    animation: prePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pre-label {
+    font-family: "Consolas", monospace;
+    font-size: 11.5px;
+    color: #99f6e4;
+    font-weight: 700;
+  }
+
+  .pre-val {
+    font-family: "Consolas", monospace;
+    font-size: 17px;
+    font-weight: 900;
+    color: #fde047;
+    min-width: 26px;
+    text-align: center;
+  }
+
+  .pre-ref-note {
+    font-size: 11px;
+    color: #0f4c5c;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .inorder-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 28px;
+  }
+
+  .inorder-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+
+  .seq-chip {
+    font-family: "Consolas", monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #065f46;
+    border: 1px solid #86efac;
+    animation: popChip 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .seq-chip.chip-fail {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #f87171;
+  }
+
+  .seq-lt {
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+    font-weight: 900;
+    color: #059669;
+  }
+
+  .compare-alert {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: "Consolas", "PingFang SC", monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .compare-alert.show-ok {
+    display: flex;
+    background: var(--green-soft);
+    border: 1px solid #86efac;
+    color: #065f46;
+  }
+
+  .compare-alert.show-fail {
+    display: flex;
+    background: var(--red-soft);
+    border: 1.5px solid #ef4444;
+    color: #991b1b;
+    animation: shakeX 0.42s ease;
+  }
+
+  /* 中栏：递归调用栈 Call Stack */
+  .stack-wrap {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid #d7e3ec;
+    border-radius: 11px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 360px;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+
+  .stack-empty {
+    margin: auto;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12.5px;
+    padding: 16px;
+  }
+
+  .stack-frame {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-left: 4px solid #3b82f6;
+    border-radius: 9px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 0.22s ease;
+    animation: frameSlide 0.25s ease;
+  }
+
+  .stack-frame.is-top {
+    border-color: #0d9488;
+    border-left-width: 5px;
+    background: #f0fdfa;
+    box-shadow: 0 3px 10px rgba(13, 148, 136, 0.14);
+  }
+
+  .stack-frame.is-top.is-fail {
+    border-color: #dc2626;
+    background: #fef2f2;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.16);
+  }
+
+  .stack-frame.is-top.is-ret-true {
+    border-color: #059669;
+    background: #ecfdf5;
+  }
+
+  .sf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .sf-fn {
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--deep-blue);
+  }
+
+  .sf-top-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #0d9488;
+    color: #ffffff;
+  }
+
+  .stack-frame.is-fail .sf-top-tag {
+    background: #dc2626;
+  }
+
+  .sf-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .sf-stage {
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .sf-stage.st-wait { background: #dbeafe; color: #1e40af; }
+  .sf-stage.st-cmp  { background: #cffafe; color: #0e7490; }
+  .sf-stage.st-ok   { background: #dcfce7; color: #065f46; }
+  .sf-stage.st-err  { background: #fee2e2; color: #991b1b; }
+
+  .sf-val {
+    font-family: "Consolas", monospace;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* 右栏：C++ 代码同步高亮 + 白话解说 */
+  .code-box {
+    background: #0b192c;
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 0;
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 12px;
+    line-height: 1.68;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 1.5px 10px;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .code-line.hl-blue {
+    background: rgba(59, 130, 246, 0.25);
+    border-left-color: #60a5fa;
+    color: #ffffff;
+  }
+
+  .code-line.hl-teal {
+    background: rgba(20, 184, 166, 0.25);
+    border-left-color: #2dd4bf;
+    color: #ffffff;
+  }
+
+  .code-line.hl-green {
+    background: rgba(16, 185, 129, 0.26);
+    border-left-color: #34d399;
+    color: #ffffff;
+  }
+
+  .code-line.hl-amber {
+    background: rgba(245, 158, 11, 0.24);
+    border-left-color: #fbbf24;
+    color: #ffffff;
+  }
+
+  .code-line.hl-red {
+    background: rgba(239, 68, 68, 0.28);
+    border-left-color: #f87171;
+    color: #ffffff;
+  }
+
+  .ln {
+    width: 22px;
+    text-align: right;
+    color: #475569;
+    margin-right: 8px;
+    font-size: 10.5px;
+    user-select: none;
+  }
+
+  .la {
+    width: 14px;
+    font-weight: 900;
+    color: #2dd4bf;
+    user-select: none;
+  }
+
+  .code-line.hl-red .la { color: #f87171; }
+  .code-line.hl-amber .la { color: #fbbf24; }
+
+  .kw { color: #93c5fd; }
+  .fn { color: #fde047; }
+  .num { color: #5eead4; }
+  .cm { color: #64748b; font-style: italic; }
+
+  /* 白话解说区 */
+  .explain-card {
+    flex: 1;
+    border-radius: 11px;
+    border: 1.5px solid #bfdbfe;
+    background: var(--blue-soft);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .explain-card.tone-teal  { background: #f0fdfa; border-color: #99f6e4; }
+  .explain-card.tone-green { background: var(--green-soft); border-color: #86efac; }
+  .explain-card.tone-amber { background: var(--amber-soft); border-color: #fde68a; }
+  .explain-card.tone-red   { background: var(--red-soft); border-color: #fca5a5; }
+
+  .exp-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tech-blue);
+    color: #ffffff;
+    margin-bottom: 5px;
+  }
+
+  .tone-teal .exp-badge  { background: var(--teal); }
+  .tone-green .exp-badge { background: var(--green); }
+  .tone-amber .exp-badge { background: var(--amber); }
+  .tone-red .exp-badge   { background: var(--red); }
+
+  .exp-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .exp-desc {
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.58;
+  }
+
+  .exp-tip {
+    background: rgba(255, 255, 255, 0.82);
+    border-left: 3.5px solid var(--deep-teal);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 11.8px;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+
+  .tone-red .exp-tip { border-left-color: var(--red); }
+
+  /* 动画关键帧 */
+  @keyframes prePulse {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.6); }
+    45%  { transform: scale(1.09); box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+    85% { transform: translateX(3px); }
+  }
+
+  @keyframes popChip {
+    from { opacity: 0; transform: scale(0.72); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes frameSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .svg-pulse {
+    animation: svgRing 1.15s ease-in-out infinite;
+  }
+
+  @keyframes svgRing {
+    0%, 100% { opacity: 0.35; stroke-width: 3; }
+    50%      { opacity: 0.92; stroke-width: 6.5; }
+  }
+
+  .svg-ghost-blink {
+    animation: ghostBlink 0.75s ease-in-out infinite alternate;
+  }
+
+  @keyframes ghostBlink {
+    from { opacity: 0.65; }
+    to   { opacity: 1; }
+  }
+
+  .svg-shake {
+    animation: shakeX 0.42s ease;
+  }
+
+  .arc-draw {
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: drawLine 0.42s ease forwards;
+  }
+
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部标题与控制栏 -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <a href="./index.html" class="back-link">← 返回 408 真题可视化</a>
+        <span class="badge-year">2022 408 真题</span>
+        <div>
+          <h1>顺序存储二叉树判定 BST · 交互教学动画</h1>
+          <div class="brand-sub">彻底看懂：下标映射 2*i+1 / 2*i+2 · 递归调用栈甩锅与短路 · 中序严格递增 · 全局共享引用 int &amp;pre</div>
+        </div>
+      </div>
+
+      <!-- 三个预设样例切换 -->
+      <div class="preset-bar" role="tablist" aria-label="预设样例">
+        <button class="preset-btn active" data-preset="t1">预设 1：2022 真题 T1（合法 BST · true）</button>
+        <button class="preset-btn" data-preset="t2">预设 2：2022 真题 T2（非法 BST · false）</button>
+        <button class="preset-btn" data-preset="trap">预设 3：经典陷阱（局部对但全局错 · false）</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <button class="btn" id="btnReset">↺ 重置</button>
+        <button class="btn" id="btnPrev">⬅ 上一步</button>
+        <button class="btn btn-next" id="btnNext">下一步 ➡</button>
+        <button class="btn btn-play" id="btnPlay">▶ 自动播放</button>
+        <div class="speed-box">
+          <span>速度</span>
+          <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.5" value="1">
+          <strong id="speedLabel" style="min-width:30px;color:#5eead4;">1.0x</strong>
+        </div>
+      </div>
+
+      <div class="status-right">
+        <span class="kbd-hint">⌨ 支持 ← / → 方向键步进 · 空格播放</span>
+        <span class="result-pill" id="resultPill">判定中...</span>
+        <span class="step-pill" id="stepPill">第 1 / 1 步</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 顺序存储数组条 SqBiTNode[] -->
+  <section class="panel array-card">
+    <div class="panel-head">
+      <div class="panel-title">📦 顺序存储数组 <code>T.SqBiTNode[]</code>（下标从 0 开始：左孩子 2*i+1，右孩子 2*i+2）</div>
+      <span class="panel-tag" id="elemNumTag">T.ElemNum = 10</span>
+    </div>
+    <div class="array-stage" id="arrayStage">
+      <svg class="array-arc-svg" id="arrayArcSvg"></svg>
+      <div class="array-row" id="arrayRow"></div>
+    </div>
+  </section>
+
+  <!-- 2. 主体三栏可视化区域 -->
+  <main class="main-grid">
+    <!-- 左栏：同步 SVG 二叉树 + 引用 pre & 中序序列监视器 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🌳 同步二叉树逻辑视图</div>
+        <div class="tree-legend">
+          <span class="legend-item"><span class="dot" style="background:#3b82f6"></span>压栈等待</span>
+          <span class="legend-item"><span class="dot" style="background:#0891b2"></span>中序比对</span>
+          <span class="legend-item"><span class="dot" style="background:#059669"></span>已通过</span>
+          <span class="legend-item"><span class="dot" style="background:#dc2626"></span>违规短路</span>
+        </div>
+      </div>
+
+      <div class="tree-wrap">
+        <svg id="treeSvg" viewBox="0 0 460 284"></svg>
+      </div>
+
+      <!-- 引用变量 int &pre 与中序序列监视器 -->
+      <div class="pre-monitor">
+        <div class="pre-top">
+          <div class="pre-badge-card" id="preBadgeCard">
+            <span class="pre-label">int &amp;pre =</span>
+            <span class="pre-val" id="preVal">-1</span>
+          </div>
+          <span class="pre-ref-note">🔗 引用传递：全树共享同一份 pre</span>
+        </div>
+
+        <div class="inorder-row" id="inorderRow">
+          <span class="inorder-title">已验证中序序列：</span>
+          <span style="font-size:12px;color:#94a3b8;">（尚未完成第一个结点比对）</span>
+        </div>
+
+        <div class="compare-alert" id="compareAlert"></div>
+      </div>
+    </section>
+
+    <!-- 中栏：可视化递归调用栈 Call Stack -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">📚 递归调用栈 (Call Stack)</div>
+        <span class="panel-tag" id="stackDepthTag">深度 0</span>
+      </div>
+      <div class="stack-wrap" id="stackWrap"></div>
+    </section>
+
+    <!-- 右栏：同步高亮 C++ 代码 + 白话解说 -->
+    <section class="panel col-code">
+      <div class="panel-head">
+        <div class="panel-title">💻 考场满分 C++ 代码同步高亮</div>
+        <span class="panel-tag">时间 O(n) · 空间 O(h)</span>
+      </div>
+
+      <div class="code-box" id="codeBox"></div>
+
+      <div class="explain-card" id="explainCard">
+        <div>
+          <span class="exp-badge" id="expBadge">初始化</span>
+          <div class="exp-title" id="expTitle">准备就绪</div>
+          <div class="exp-desc" id="expDesc">点击「下一步」或按键盘右方向键 →，逐步观察顺序存储二叉树的中序递归判定过程。</div>
+        </div>
+        <div class="exp-tip" id="expTip">
+          💡 <strong>核心铁律：</strong>二叉树是 BST ⇔ 中序遍历严格递增！空结点（-1 或下标越界）默认合法返回 true。
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  // 三个预设样例
+  const PRESETS = {
+    t1: {
+      name: '2022 真题 T1（合法 BST）',
+      arr: [40, 25, 60, -1, 30, -1, 80, -1, -1, 27],
+      desc: '中序遍历序列为 25 < 27 < 30 < 40 < 60 < 80，严格递增，返回 true。'
+    },
+    t2: {
+      name: '2022 真题 T2（非法 BST）',
+      arr: [40, 50, 60, -1, 30, -1, -1, -1, -1, -1, 35],
+      desc: '中序先访问 50（pre=50），再访问右孩子 30 时发现 30 <= 50，立刻触发短路返回 false！'
+    },
+    trap: {
+      name: '经典陷阱（局部对但全局错）',
+      arr: [40, 25, 60, 10, 45],
+      desc: '每对父子都满足 左<根<右（25<40<60、10<25<45），但 45 在 40 的左子树中！中序靠全局共享的 &pre 抓出 40 <= 45！'
+    }
+  };
+
+  // 严格对应考场标准 10 行 C++ 代码
+  const CODE_LINES = [
+    { n: 1,  h: '<span class="kw">bool</span> <span class="fn">JudgeBST_InOrder</span>(SqBiTree T, <span class="kw">int</span> i, <span class="kw">int</span> &amp;pre) {' },
+    { n: 2,  h: '    <span class="kw">if</span> (i &gt;= T.ElemNum || T.SqBiTNode[i] == <span class="num">-1</span>) <span class="kw">return true</span>;' },
+    { n: 3,  h: '    <span class="kw">if</span> (!<span class="fn">JudgeBST_InOrder</span>(T, <span class="num">2</span> * i + <span class="num">1</span>, pre)) <span class="kw">return false</span>;' },
+    { n: 4,  h: '    <span class="kw">if</span> (T.SqBiTNode[i] &lt;= pre) <span class="kw">return false</span>;' },
+    { n: 5,  h: '    pre = T.SqBiTNode[i];' },
+    { n: 6,  h: '    <span class="kw">return</span> <span class="fn">JudgeBST_InOrder</span>(T, <span class="num">2</span> * i + <span class="num">2</span>, pre);' },
+    { n: 7,  h: '}' },
+    { n: 8,  h: '<span class="kw">bool</span> <span class="fn">IsBST</span>(SqBiTree T) {' },
+    { n: 9,  h: '    <span class="kw">int</span> pre = <span class="num">-1</span>;' },
+    { n: 10, h: '    <span class="kw">return</span> <span class="fn">JudgeBST_InOrder</span>(T, <span class="num">0</span>, pre);' },
+    { n: 11, h: '}' }
+  ];
+
+  // 状态管理
+  let currentKey = 't1';
+  let steps = [];
+  let stepIdx = 0;
+  let isPlaying = false;
+  let timer = null;
+
+  // DOM 引用
+  const elemNumTag = document.getElementById('elemNumTag');
+  const arrayStage = document.getElementById('arrayStage');
+  const arrayArcSvg = document.getElementById('arrayArcSvg');
+  const arrayRow = document.getElementById('arrayRow');
+  const treeSvg = document.getElementById('treeSvg');
+  const preBadgeCard = document.getElementById('preBadgeCard');
+  const preVal = document.getElementById('preVal');
+  const inorderRow = document.getElementById('inorderRow');
+  const compareAlert = document.getElementById('compareAlert');
+  const stackWrap = document.getElementById('stackWrap');
+  const stackDepthTag = document.getElementById('stackDepthTag');
+  const codeBox = document.getElementById('codeBox');
+  const explainCard = document.getElementById('explainCard');
+  const expBadge = document.getElementById('expBadge');
+  const expTitle = document.getElementById('expTitle');
+  const expDesc = document.getElementById('expDesc');
+  const expTip = document.getElementById('expTip');
+  const stepPill = document.getElementById('stepPill');
+  const resultPill = document.getElementById('resultPill');
+  const btnReset = document.getElementById('btnReset');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPlay = document.getElementById('btnPlay');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedLabel = document.getElementById('speedLabel');
+
+  // 计算树中任意下标 i 的确定性坐标（保证 0..14 层完全无重叠，Level 4 虚线幽灵孩子挂在父结点正下方左右）
+  function getNodePos(idx) {
+    if (idx === 0) return { x: 230, y: 34 };
+    const parent = Math.floor((idx - 1) / 2);
+    const isLeft = idx % 2 === 1;
+    const pPos = getNodePos(parent);
+    const depth = Math.floor(Math.log2(idx + 1));
+    const dxMap = { 1: 106, 2: 54, 3: 29, 4: 24 };
+    const dyMap = { 1: 58, 2: 60, 3: 60, 4: 48 };
+    const dx = dxMap[depth] || 22;
+    const dy = dyMap[depth] || 46;
+    return {
+      x: pPos.x + (isLeft ? -dx : dx),
+      y: pPos.y + dy
+    };
+  }
+
+  // 预生成完整、精确的微步快照序列
+  function buildSteps(presetKey) {
+    const preset = PRESETS[presetKey];
+    const arr = preset.arr;
+    const elemNum = arr.length;
+    const out = [];
+
+    let pre = -1;
+    const nodeStates = {};
+    for (let k = 0; k < elemNum; k++) {
+      if (arr[k] !== -1) nodeStates[k] = 'unvisited';
+    }
+    const stack = [];
+    const inOrderSeq = [];
+
+    const cloneStack = () => stack.map(f => ({ ...f }));
+    const cloneStates = () => ({ ...nodeStates });
+    const cloneSeq = () => inOrderSeq.map(x => ({ ...x }));
+
+    function pushStep(cfg) {
+      out.push({
+        line: cfg.line,
+        lineTone: cfg.lineTone || 'blue',
+        stack: cloneStack(),
+        nodeStates: cloneStates(),
+        activeIdx: cfg.activeIdx !== undefined ? cfg.activeIdx : null,
+        probeArc: cfg.probeArc || null,
+        ghostNode: cfg.ghostNode || null,
+        pre,
+        preUpdated: !!cfg.preUpdated,
+        inOrderSeq: cloneSeq(),
+        compareAlert: cfg.compareAlert || null,
+        finalResult: cfg.finalResult !== undefined ? cfg.finalResult : null,
+        tone: cfg.tone || 'blue',
+        badge: cfg.badge || '步骤',
+        title: cfg.title,
+        desc: cfg.desc,
+        tip: cfg.tip
+      });
+    }
+
+    // Step 0: 进入 IsBST，初始化 pre = -1
+    pushStep({
+      line: 9,
+      lineTone: 'teal',
+      tone: 'teal',
+      badge: '入口初始化',
+      title: 'IsBST(T) 启动：初始化全局共享前驱 pre = -1',
+      desc: `因为题目明确给出所有结点值均为正整数，所以把初始前驱 pre 设为 -1，能确保中序访问到的第一个正整数一定严格大于 pre。`,
+      tip: '💡 即将执行 JudgeBST_InOrder(T, 0, pre)：从下标 0（根结点）出发，且 pre 以引用 int &pre 传递！'
+    });
+
+    // Step 1: 调用根结点 JudgeBST_InOrder(T, 0, pre)
+    pushStep({
+      line: 10,
+      lineTone: 'blue',
+      activeIdx: 0,
+      tone: 'blue',
+      badge: '启动递归',
+      title: `调用 JudgeBST_InOrder(T, 0, pre)，从根结点 [${0}] = ${arr[0]} 开始`,
+      desc: `将根结点下标 i = 0 压入调用栈，把判定整棵树是否为 BST 的任务正式交给递归函数！`,
+      tip: '💡 记住“甩锅心法”：每一层只做三件事——判空出口 → 甩给左孩子 → 中序比 pre → 甩给右孩子。'
+    });
+
+    function sim(i, parentIdx, dir) {
+      const isOOB = i >= elemNum;
+      const isNull = !isOOB && arr[i] === -1;
+
+      // 情况 1：触发保命出口（越界 或 值为 -1）
+      if (isOOB || isNull) {
+        const reasonText = isOOB
+          ? `下标 ${i} >= ElemNum(${elemNum})（越界）`
+          : `SqBiTNode[${i}] == -1（空结点）`;
+        stack.push({
+          i,
+          val: isOOB ? '越界' : '-1(空)',
+          stage: '触发出口 → true',
+          stageCls: 'st-ok',
+          status: 'ret-true'
+        });
+
+        pushStep({
+          line: 2,
+          lineTone: 'amber',
+          activeIdx: i,
+          probeArc: parentIdx !== null ? { from: parentIdx, to: i, dir, isOOB, isNull } : null,
+          ghostNode: parentIdx !== null ? { idx: i, parentIdx, dir, reason: isOOB ? 'oob' : 'null' } : null,
+          tone: 'amber',
+          badge: isOOB ? '保命出口：下标越界' : '保命出口：遇到 -1',
+          title: `探测下标 [${i}]：${reasonText} → 安全返回 true`,
+          desc: isOOB
+            ? `由于在 || 左边先判断了 i >= T.ElemNum（${i} >= ${elemNum} 成立），C++ 短路求值直接不访问数组，绝不会越界崩溃！空子树天然合法，返回 true。`
+            : `数组第 ${i} 号格子存的是 -1，表示这里没有结点（空子树）。空子树默认满足 BST 性质，直接返回 true 给父结点 [${parentIdx}]。`,
+          tip: '⚠️ 顺序不能反！必须先写 i >= T.ElemNum，再写 T.SqBiTNode[i] == -1，利用 || 短路保护防止数组越界！'
+        });
+
+        stack.pop();
+        return true;
+      }
+
+      // 情况 2：有效结点，压栈
+      const val = arr[i];
+      nodeStates[i] = 'waiting';
+      const frame = {
+        i,
+        val,
+        stage: '进入递归·判空通过',
+        stageCls: 'st-wait',
+        status: 'normal'
+      };
+      stack.push(frame);
+
+      // 进入节点并甩锅给左子树
+      const leftIdx = 2 * i + 1;
+      frame.stage = `等左子树 [${leftIdx}]`;
+      pushStep({
+        line: 3,
+        lineTone: 'blue',
+        activeIdx: i,
+        probeArc: { from: i, to: leftIdx, dir: 'left', isOOB: leftIdx >= elemNum, isNull: leftIdx < elemNum && arr[leftIdx] === -1 },
+        tone: 'blue',
+        badge: '中序第 1 步：甩锅给左子树',
+        title: `结点 [${i}](${val}) 先不比对！按 2*i+1 = ${leftIdx} 递归查左子树`,
+        desc: `下标 [${i}] 值为 ${val}（有效结点）。中序遍历讲究“左 → 根 → 右”，所以当前帧先停在调用栈里等待，把任务甩给左孩子 [${leftIdx}]。`,
+        tip: `💡 顺序存储下标从 0 起步：结点 ${i} 的左孩子下标 = 2 × ${i} + 1 = ${leftIdx}。`
+      });
+
+      const leftOk = sim(leftIdx, i, 'left');
+
+      // 如果左子树返回 false，立刻短路返回！
+      if (!leftOk) {
+        nodeStates[i] = 'failed';
+        frame.stage = '左错 → 短路返回 false!';
+        frame.stageCls = 'st-err';
+        frame.status = 'fail';
+        pushStep({
+          line: 3,
+          lineTone: 'red',
+          activeIdx: i,
+          tone: 'red',
+          badge: '⚡ 左子树违规 · 短路返回',
+          title: `回到 [${i}](${val})：左子树已返回 false，立刻短路返回 false！`,
+          desc: `if (!JudgeBST_InOrder(...)) 条件成立！既然左子树已经不是 BST，整棵树铁定不是 BST，无需再比对当前结点 ${val}，也无需再去查右子树，直接把 false 往上传！`,
+          tip: '⚡ 这就是为什么写 if (!左) return false：一票否决、层层短路弹栈，省时又干净！'
+        });
+        stack.pop();
+        return false;
+      }
+
+      // 左子树全部合法！轮到当前结点在中序位置比对 pre
+      nodeStates[i] = 'comparing';
+      frame.stage = `中序比对：${val} vs pre(${pre})`;
+      frame.stageCls = 'st-cmp';
+      const isValid = val > pre;
+
+      if (!isValid) {
+        nodeStates[i] = 'failed';
+        frame.stage = `${val} <= ${pre} 违规！返回 false`;
+        frame.stageCls = 'st-err';
+        frame.status = 'fail';
+        const isTrapHit = (presetKey === 'trap' && i === 0);
+        pushStep({
+          line: 4,
+          lineTone: 'red',
+          activeIdx: i,
+          compareAlert: { val, pre, ok: false, idx: i },
+          tone: 'red',
+          badge: '🚨 破坏严格递增！',
+          title: `抓到违规！当前值 ${val} <= pre(${pre}) → 立即 return false`,
+          desc: isTrapHit
+            ? `【高能时刻】看！45 是在左子树深处把 pre 更新成 45 的，正因为参数加了引用 int &pre，回溯到根结点 40 时才能看见最新的 pre = 45，一把抓出 40 <= 45 的全局错误！`
+            : `中序遍历要求当前结点值必须严格大于上一个访问的值 pre。这里 ${val} <= ${pre}，直接违背 BST 中序递增铁律，当场返回 false！`,
+          tip: isTrapHit
+            ? '🔥 思考：如果代码忘了给 pre 加 &（写成值传递 int pre），根结点 40 看到的 pre 还是 -1，就会彻底漏判这个陷阱！'
+            : '💡 接下来观察调用栈如何一层层“短路”把 false 传回最外层 IsBST，右子树根本不用再看了。'
+        });
+        stack.pop();
+        return false;
+      }
+
+      // 比对通过！
+      pushStep({
+        line: 4,
+        lineTone: 'green',
+        activeIdx: i,
+        compareAlert: { val, pre, ok: true, idx: i },
+        tone: 'green',
+        badge: '中序第 2 步：比对通过 ✓',
+        title: `结点 [${i}](${val}) > pre(${pre})，满足严格递增！`,
+        desc: `左子树已全部合法返回 true。现在轮到当前结点 ${val} 检查：${val} > ${pre} 成立，说明到目前为止中序序列依然严格递增！`,
+        tip: '💡 下一步会把全树共享的引用变量 pre 更新为 ' + val + '，让后面访问的结点拿它做标准。'
+      });
+
+      // 更新 pre = T.SqBiTNode[i]
+      const oldPre = pre;
+      pre = val;
+      inOrderSeq.push({ idx: i, val });
+      nodeStates[i] = 'passed';
+      frame.stage = `更新 &pre = ${val}`;
+      frame.stageCls = 'st-ok';
+
+      pushStep({
+        line: 5,
+        lineTone: 'teal',
+        activeIdx: i,
+        preUpdated: true,
+        tone: 'teal',
+        badge: '🔗 更新全局共享 &pre',
+        title: `执行 pre = ${val}（由 ${oldPre} 更新为 ${val}），并记入中序序列`,
+        desc: `因为参数是引用传递 int &pre，这里把 pre 改成 ${val} 后，不管是即将进入的右子树，还是回溯回去的祖先结点，全都会立刻看到最新的 pre = ${val}！`,
+        tip: '💡 牢记坑点：deep（深度）绝不加 &；pre（前驱记忆）必须加 &！'
+      });
+
+      // 甩锅给右子树 2*i + 2
+      const rightIdx = 2 * i + 2;
+      frame.stage = `等右子树 [${rightIdx}]`;
+      frame.stageCls = 'st-wait';
+      pushStep({
+        line: 6,
+        lineTone: 'blue',
+        activeIdx: i,
+        probeArc: { from: i, to: rightIdx, dir: 'right', isOOB: rightIdx >= elemNum, isNull: rightIdx < elemNum && arr[rightIdx] === -1 },
+        tone: 'blue',
+        badge: '中序第 3 步：甩锅给右子树',
+        title: `结点 [${i}](${val}) 自己过关！按 2*i+2 = ${rightIdx} 递归查右子树`,
+        desc: `左子树和当前结点都已验证通过，最后把剩余任务交给右孩子下标 2 × ${i} + 2 = ${rightIdx}，直接返回右子树的判定结果。`,
+        tip: `💡 右子树中序遍历的第一个结点，将会拿刚才更新好的 pre = ${pre} 来比大小！`
+      });
+
+      const rightOk = sim(rightIdx, i, 'right');
+
+      // 返回右子树结果
+      if (!rightOk) {
+        nodeStates[i] = 'failed';
+        frame.stage = '右错 → 向上返回 false';
+        frame.stageCls = 'st-err';
+        frame.status = 'fail';
+        pushStep({
+          line: 6,
+          lineTone: 'red',
+          activeIdx: i,
+          tone: 'red',
+          badge: '⚡ 右子树违规 · 向上传递',
+          title: `回到 [${i}](${val})：右子树返回 false，继续向上传递 false`,
+          desc: `右子树判定失败，第 6 行直接将 false 返回给调用 [${i}] 的上一层父结点！`,
+          tip: '💡 一处违规，全栈逐层弹栈返回 false，绝不多做任何无用遍历。'
+        });
+        stack.pop();
+        return false;
+      }
+
+      frame.stage = '左右皆过 → 返回 true ✓';
+      frame.stageCls = 'st-ok';
+      frame.status = 'ret-true';
+      pushStep({
+        line: 6,
+        lineTone: 'green',
+        activeIdx: i,
+        tone: 'green',
+        badge: '子树验收完成 ✓',
+        title: `以 [${i}](${val}) 为根的子树全部合法，向父结点返回 true`,
+        desc: `左子树合法、自己 ${val} 合法、右子树也合法！当前递归帧光荣完成使命，弹栈返回 true。`,
+        tip: '💡 回溯后注意看 pre 的值：因为是引用传递，pre 依然保留着这棵子树最右（最大）结点的值 ' + pre + '！'
+      });
+
+      stack.pop();
+      return true;
+    }
+
+    const ans = sim(0, null, null);
+
+    // 最终结果步
+    pushStep({
+      line: 10,
+      lineTone: ans ? 'green' : 'red',
+      finalResult: ans,
+      tone: ans ? 'green' : 'red',
+      badge: ans ? '🎉 判定结束：true' : '⛔ 判定结束：false',
+      title: ans
+        ? `整棵树验证通过！IsBST(T) 返回 true（合法二叉搜索树）`
+        : `发现违规！IsBST(T) 返回 false（不是二叉搜索树）`,
+      desc: ans
+        ? `中序遍历完整序列为 ${inOrderSeq.map(x => x.val).join(' < ')}，全程严格递增！每个有效结点恰好访问一次，时间复杂度 O(n)，空间复杂度 O(h)。`
+        : `${preset.desc}`,
+      tip: ans
+        ? '🏆 建议切换到「预设 2（T2）」和「预设 3（经典陷阱）」，对比观察短路返回与 &pre 的神威！'
+        : '🏆 记住 2022 真题精髓：顺序数组 0 起步（2*i+1 / 2*i+2）+ 中序严格递增 + 引用变量 int &pre！'
+    });
+
+    return out;
+  }
+
+  // 初始化代码骨架
+  function initCodeShell() {
+    codeBox.innerHTML = CODE_LINES.map(l => `
+      <div class="code-line" id="cl-${l.n}">
+        <span class="ln">${l.n}</span>
+        <span class="la" id="ca-${l.n}"></span>
+        <span>${l.h}</span>
+      </div>
+    `).join('');
+  }
+
+  // 渲染顺序存储数组条 + 越界幽灵格
+  function renderArrayStrip(st) {
+    const arr = PRESETS[currentKey].arr;
+    const elemNum = arr.length;
+    elemNumTag.textContent = `T.ElemNum = ${elemNum}`;
+
+    let html = '';
+    for (let idx = 0; idx < elemNum; idx++) {
+      const val = arr[idx];
+      const isEmpty = val === -1;
+      const cls = ['arr-slot'];
+      if (isEmpty) cls.push('is-empty');
+      if (st.activeIdx === idx) cls.push('is-active');
+
+      const nst = st.nodeStates[idx];
+      if (!isEmpty && nst && nst !== 'unvisited') {
+        cls.push('st-' + nst);
+      }
+      if (isEmpty && st.ghostNode && st.ghostNode.idx === idx) {
+        cls.push('st-probe-null');
+      }
+
+      html += `
+        <div class="${cls.join(' ')}" id="arr-slot-${idx}">
+          <div class="arr-idx">[${idx}]</div>
+          <div class="arr-box">
+            ${isEmpty ? '-1<span class="arr-empty-sub">空</span>' : val}
+          </div>
+        </div>
+      `;
+    }
+
+    // 右侧越界提示格子
+    const isOobNow = st.probeArc && st.probeArc.isOOB;
+    const oobIdxText = isOobNow ? `[${st.probeArc.to}]` : `[≥${elemNum}]`;
+    html += `
+      <div class="arr-slot is-oob ${isOobNow ? 'oob-active' : ''}" id="arr-slot-oob">
+        <div class="arr-idx">${oobIdxText}</div>
+        <div class="arr-box">${isOobNow ? '越界→true' : '越界区'}</div>
+      </div>
+    `;
+
+    arrayRow.innerHTML = html;
+
+    // 下一帧测量真实 DOM 坐标，在数组上方精准绘制弧线
+    requestAnimationFrame(() => drawArrayArc(st));
+  }
+
+  function drawArrayArc(st) {
+    const arc = st && st.probeArc;
+    if (!arc) {
+      arrayArcSvg.innerHTML = '';
+      return;
+    }
+
+    const fromEl = document.getElementById(`arr-slot-${arc.from}`);
+    const toEl = arc.isOOB
+      ? document.getElementById('arr-slot-oob')
+      : document.getElementById(`arr-slot-${arc.to}`);
+
+    if (!fromEl || !toEl) {
+      arrayArcSvg.innerHTML = '';
+      return;
+    }
+
+    const stageRect = arrayStage.getBoundingClientRect();
+    const scrollL = arrayStage.scrollLeft;
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+
+    const x1 = (r1.left - stageRect.left) + scrollL + r1.width / 2;
+    const x2 = (r2.left - stageRect.left) + scrollL + r2.width / 2;
+    const yBase = 36;
+    const cx = (x1 + x2) / 2;
+    const cy = -2;
+
+    const isLeft = arc.dir === 'left';
+    const color = arc.isOOB ? '#d97706' : (isLeft ? '#0d9488' : '#2563eb');
+    const formula = isLeft ? `2*${arc.from}+1=${arc.to} (左)` : `2*${arc.from}+2=${arc.to} (右)`;
+    const labelW = Math.max(108, formula.length * 7.2);
+
+    const totalW = Math.max(arrayStage.scrollWidth, stageRect.width);
+    arrayArcSvg.style.width = totalW + 'px';
+    arrayArcSvg.setAttribute('viewBox', `0 0 ${totalW} 44`);
+
+    arrayArcSvg.innerHTML = `
+      <defs>
+        <marker id="arr-arc-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="${color}" />
+        </marker>
+      </defs>
+      <path class="arc-draw" d="M ${x1} ${yBase} Q ${cx} ${cy} ${x2} ${yBase - 3}"
+            fill="none" stroke="${color}" stroke-width="2.4"
+            stroke-dasharray="${arc.isOOB || arc.isNull ? '5,3' : ''}"
+            marker-end="url(#arr-arc-head)" />
+      <rect x="${cx - labelW / 2}" y="2" width="${labelW}" height="19" rx="9.5"
+            fill="#ffffff" stroke="${color}" stroke-width="1.4" />
+      <text x="${cx}" y="12" text-anchor="middle" dominant-baseline="central"
+            font-family="Consolas,PingFang SC,monospace" font-size="10.5" font-weight="800" fill="${color}">
+        ${formula}
+      </text>
+    `;
+  }
+
+  // 渲染同步 SVG 二叉树画布
+  function renderTree(st) {
+    const arr = PRESETS[currentKey].arr;
+    const elemNum = arr.length;
+    const R = 19;
+    let svg = '';
+
+    // 1. 绘制所有真实结点之间的树边
+    for (let i = 1; i < elemNum; i++) {
+      if (arr[i] === -1) continue;
+      const p = Math.floor((i - 1) / 2);
+      if (arr[p] === -1) continue;
+      const p1 = getNodePos(p);
+      const p2 = getNodePos(i);
+      const isProbing = st.probeArc && st.probeArc.from === p && st.probeArc.to === i;
+      const edgeColor = isProbing ? '#0d9488' : '#94a3b8';
+      const sw = isProbing ? 3.5 : 2;
+      svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${edgeColor}" stroke-width="${sw}" />`;
+    }
+
+    // 2. 若当前正在探测 -1 或越界幽灵空结点，绘制虚线边与闪烁虚线空结点
+    if (st.ghostNode) {
+      const g = st.ghostNode;
+      const pPos = getNodePos(g.parentIdx);
+      const gPos = getNodePos(g.idx);
+      const gColor = g.reason === 'oob' ? '#d97706' : '#0d9488';
+      const gFill = g.reason === 'oob' ? '#fffbeb' : '#f0fdfa';
+      const gLabel = g.reason === 'oob' ? '越界→true' : '空(-1)→true';
+
+      svg += `
+        <line x1="${pPos.x}" y1="${pPos.y}" x2="${gPos.x}" y2="${gPos.y}"
+              stroke="${gColor}" stroke-width="2.2" stroke-dasharray="5,4" />
+        <g class="svg-ghost-blink">
+          <circle cx="${gPos.x}" cy="${gPos.y}" r="15" fill="${gFill}" stroke="${gColor}" stroke-width="2" stroke-dasharray="4,3" />
+          <text x="${gPos.x}" y="${gPos.y}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="10.5" font-weight="800" fill="${gColor}">
+            [${g.idx}]
+          </text>
+          <rect x="${gPos.x - 42}" y="${gPos.y + 17}" width="84" height="17" rx="8.5" fill="${gColor}" />
+          <text x="${gPos.x}" y="${gPos.y + 26}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,PingFang SC,monospace" font-size="9.5" font-weight="800" fill="#ffffff">
+            ${gLabel}
+          </text>
+        </g>
+      `;
+    }
+
+    // 3. 绘制所有真实二叉树结点
+    for (let i = 0; i < elemNum; i++) {
+      if (arr[i] === -1) continue;
+      const pos = getNodePos(i);
+      const stName = st.nodeStates[i] || 'unvisited';
+      const isAct = st.activeIdx === i;
+
+      let fill = '#ffffff', stroke = '#475569', textCol = '#0f172a', ringCol = null;
+      if (stName === 'waiting') {
+        fill = '#eff6ff'; stroke = '#2563eb'; textCol = '#1e3a8a';
+        if (isAct) ringCol = '#3b82f6';
+      } else if (stName === 'comparing') {
+        fill = '#ecfeff'; stroke = '#0891b2'; textCol = '#164e63';
+        ringCol = '#06b6d4';
+      } else if (stName === 'passed') {
+        fill = '#dcfce7'; stroke = '#059669'; textCol = '#065f46';
+        if (isAct) ringCol = '#10b981';
+      } else if (stName === 'failed') {
+        fill = '#fee2e2'; stroke = '#dc2626'; textCol = '#991b1b';
+        ringCol = '#ef4444';
+      }
+
+      const grpCls = stName === 'failed' && isAct ? 'svg-shake' : '';
+
+      svg += `<g class="${grpCls}">`;
+      if (ringCol) {
+        svg += `<circle cx="${pos.x}" cy="${pos.y}" r="${R + 5}" fill="none" stroke="${ringCol}" class="svg-pulse" />`;
+      }
+      svg += `
+        <circle cx="${pos.x}" cy="${pos.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="2.6" />
+        <text x="${pos.x}" y="${pos.y + 0.5}" text-anchor="middle" dominant-baseline="central"
+              font-family="Consolas,monospace" font-size="14" font-weight="800" fill="${textCol}">
+          ${arr[i]}
+        </text>
+        <!-- 右上角数组下标角标 [i] -->
+        <rect x="${pos.x + 11}" y="${pos.y - 23}" width="22" height="14" rx="7"
+              fill="${isAct ? '#0f4c5c' : '#e2e8f0'}" stroke="#ffffff" stroke-width="1.2" />
+        <text x="${pos.x + 22}" y="${pos.y - 16}" text-anchor="middle" dominant-baseline="central"
+              font-family="Consolas,monospace" font-size="9" font-weight="800" fill="${isAct ? '#ffffff' : '#334155'}">
+          [${i}]
+        </text>
+      </g>`;
+    }
+
+    treeSvg.innerHTML = svg;
+  }
+
+  // 渲染引用变量 pre 与中序序列监视器
+  function renderPreMonitor(st) {
+    preVal.textContent = String(st.pre);
+    preBadgeCard.classList.remove('pulse');
+    if (st.preUpdated) {
+      void preBadgeCard.offsetWidth; // 强制重排以重新触发脉冲动画
+      preBadgeCard.classList.add('pulse');
+    }
+
+    let seqHtml = '<span class="inorder-title">已验证中序序列：</span>';
+    if (st.inOrderSeq.length === 0 && !(st.compareAlert && !st.compareAlert.ok)) {
+      seqHtml += '<span style="font-size:11.5px;color:#94a3b8;">（尚未完成首个结点比对）</span>';
+    } else {
+      st.inOrderSeq.forEach((item, idx) => {
+        if (idx > 0) seqHtml += '<span class="seq-lt">&lt;</span>';
+        seqHtml += `<span class="seq-chip">${item.val}</span>`;
+      });
+      if (st.compareAlert && !st.compareAlert.ok) {
+        seqHtml += `<span class="seq-lt" style="color:#dc2626">≰</span>`;
+        seqHtml += `<span class="seq-chip chip-fail">${st.compareAlert.val} ✗</span>`;
+      }
+    }
+    inorderRow.innerHTML = seqHtml;
+
+    compareAlert.className = 'compare-alert';
+    if (st.compareAlert) {
+      const c = st.compareAlert;
+      if (c.ok) {
+        compareAlert.classList.add('show-ok');
+        compareAlert.innerHTML = `<span>比对 [${c.idx}]：${c.val} &gt; pre(${c.pre})</span><span>✔ 严格递增</span>`;
+      } else {
+        compareAlert.classList.add('show-fail');
+        compareAlert.innerHTML = `<span>违规 [${c.idx}]：${c.val} &lt;= pre(${c.pre})</span><span>✗ 破坏严格递增！</span>`;
+      }
+    }
+  }
+
+  // 渲染可视化递归调用栈
+  function renderCallStack(st) {
+    const frames = st.stack;
+    stackDepthTag.textContent = `栈深 ${frames.length}`;
+
+    if (frames.length === 0) {
+      stackWrap.innerHTML = `
+        <div class="stack-empty">
+          ${st.finalResult === null
+            ? '调用栈为空<br><span style="font-size:11px;">等待 IsBST(T) 压入根结点帧 [0]</span>'
+            : `全部递归帧已弹出<br><strong style="color:${st.finalResult ? '#059669' : '#dc2626'};font-size:13.5px;">最终返回 ${st.finalResult ? 'true ✓' : 'false ✗'}</strong>`
+          }
+        </div>
+      `;
+      return;
+    }
+
+    // 栈顶显示在最上方
+    const reversed = [...frames].reverse();
+    stackWrap.innerHTML = reversed.map((f, idx) => {
+      const isTop = idx === 0;
+      const cls = ['stack-frame'];
+      if (isTop) {
+        cls.push('is-top');
+        if (f.status === 'fail') cls.push('is-fail');
+        else if (f.status === 'ret-true') cls.push('is-ret-true');
+      }
+
+      return `
+        <div class="${cls.join(' ')}">
+          <div class="sf-head">
+            <span class="sf-fn">JudgeBST(i=${f.i}, val=${f.val})</span>
+            ${isTop ? '<span class="sf-top-tag">栈顶 Top</span>' : ''}
+          </div>
+          <div class="sf-meta">
+            <span class="sf-stage ${f.stageCls}">${f.stage}</span>
+            <span class="sf-val">&amp;pre=${st.pre}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 渲染 C++ 代码高亮与白话解说
+  function renderCodeAndExplain(st) {
+    CODE_LINES.forEach(l => {
+      const el = document.getElementById(`cl-${l.n}`);
+      const ar = document.getElementById(`ca-${l.n}`);
+      el.className = 'code-line';
+      ar.textContent = '';
+      if (l.n === st.line) {
+        el.classList.add('hl-' + (st.lineTone || 'blue'));
+        ar.textContent = '▶';
+      }
+    });
+
+    explainCard.className = 'explain-card' + (st.tone && st.tone !== 'blue' ? ` tone-${st.tone}` : '');
+    expBadge.textContent = st.badge;
+    expTitle.textContent = st.title;
+    expDesc.textContent = st.desc;
+    expTip.innerHTML = st.tip;
+  }
+
+  // 主渲染
+  function render() {
+    const st = steps[stepIdx];
+    if (!st) return;
+
+    stepPill.textContent = `第 ${stepIdx + 1} / ${steps.length} 步`;
+    btnPrev.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx === steps.length - 1;
+
+    if (st.finalResult === true) {
+      resultPill.textContent = '返回 true · 合法 BST ✓';
+      resultPill.className = 'result-pill res-true';
+    } else if (st.finalResult === false) {
+      resultPill.textContent = '返回 false · 非法 BST ✗';
+      resultPill.className = 'result-pill res-false';
+    } else {
+      resultPill.textContent = '递归判定中...';
+      resultPill.className = 'result-pill';
+    }
+
+    renderArrayStrip(st);
+    renderTree(st);
+    renderPreMonitor(st);
+    renderCallStack(st);
+    renderCodeAndExplain(st);
+  }
+
+  // 加载预设
+  function loadPreset(key) {
+    stopPlay();
+    currentKey = key;
+    steps = buildSteps(key);
+    stepIdx = 0;
+    render();
+  }
+
+  // 播放控制
+  function getIntervalMs() {
+    const sp = parseFloat(speedSlider.value);
+    return Math.round(1250 / sp);
+  }
+
+  function startPlay() {
+    if (stepIdx >= steps.length - 1) {
+      stepIdx = 0;
+      render();
+    }
+    isPlaying = true;
+    btnPlay.textContent = '⏸ 暂停';
+    btnPlay.classList.add('playing');
+    timer = setInterval(() => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, getIntervalMs());
+  }
+
+  function stopPlay() {
+    isPlaying = false;
+    clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = '▶ 自动播放';
+    btnPlay.classList.remove('playing');
+  }
+
+  // 事件绑定
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadPreset(btn.dataset.preset);
+    });
+  });
+
+  btnReset.addEventListener('click', () => { stopPlay(); stepIdx = 0; render(); });
+  btnPrev.addEventListener('click', () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } });
+  btnPlay.addEventListener('click', () => { isPlaying ? stopPlay() : startPlay(); });
+
+  speedSlider.addEventListener('input', () => {
+    speedLabel.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+    if (isPlaying) { stopPlay(); startPlay(); }
+  });
+
+  // 键盘左右方向键步进 & 空格播放/暂停
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stopPlay();
+      if (stepIdx < steps.length - 1) { stepIdx++; render(); }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stopPlay();
+      if (stepIdx > 0) { stepIdx--; render(); }
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      isPlaying ? stopPlay() : startPlay();
+    }
+  });
+
+  // 窗口缩放或数组滚动时重绘弧线，保持对齐
+  window.addEventListener('resize', () => {
+    if (steps[stepIdx]) drawArrayArc(steps[stepIdx]);
+  });
+
+  // 启动
+  initCodeShell();
+  loadPreset('t1');
+})();
+</script>
+</body>
+</html>

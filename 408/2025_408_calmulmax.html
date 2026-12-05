@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>408 真题动画 · 2025 数组后续最大乘积 calMulMax</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #dbe4ee;
+    --text: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #bfdbfe;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --orange-border: #fed7aa;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --green-border: #bbf7d0;
+    --purple: #9333ea;
+    --purple-soft: #faf5ff;
+    --purple-border: #e9d5ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --teal: #0d9488;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 12px 14px 20px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 顶部栏 */
+  .topbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .topbar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+
+  .back-link:hover {
+    color: var(--blue);
+    border-color: var(--blue-border);
+    background: var(--blue-soft);
+  }
+
+  .badge-408 {
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+
+  .brand h1 {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .brand code {
+    font-family: "Consolas", "Monaco", monospace;
+    background: #f1f5f9;
+    color: #1d4ed8;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  /* 双模式切换 Tab */
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-tab:hover {
+    color: var(--text);
+  }
+
+  .mode-tab.active-a {
+    background: #ffffff;
+    color: var(--orange);
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.14);
+  }
+
+  .mode-tab.active-b {
+    background: #ffffff;
+    color: var(--blue);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+  }
+
+  .tab-sub {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+
+  /* 预设与自定义输入栏 */
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-sm {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+
+  button.btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button.btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+  }
+
+  button.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  button.btn-preset.active {
+    background: var(--blue);
+    color: #ffffff;
+    border-color: var(--blue);
+  }
+
+  .custom-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .custom-input {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 13px;
+    padding: 6px 11px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    width: 215px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .custom-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  button.btn-primary {
+    background: var(--blue);
+    color: #ffffff;
+    border-color: var(--blue);
+  }
+
+  button.btn-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+
+  .error-msg {
+    display: none;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .error-msg.show {
+    display: block;
+  }
+
+  /* 主体两栏布局：左 62% / 右 38% */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .scan-dir-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    border: 1px solid var(--blue-border);
+  }
+
+  .scan-dir-badge.mode-a {
+    background: var(--orange-soft);
+    color: var(--orange);
+    border-color: var(--orange-border);
+  }
+
+  /* 数组可视化舞台 */
+  .array-stage-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 12px 16px;
+    overflow-x: auto;
+  }
+
+  .array-stage {
+    position: relative;
+    min-width: 480px;
+    padding-top: 66px;
+    padding-bottom: 6px;
+  }
+
+  .arc-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 92px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 4;
+  }
+
+  .row-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .row-block + .row-block {
+    margin-top: 22px;
+  }
+
+  .row-label {
+    width: 56px;
+    flex-shrink: 0;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .cards-row {
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    position: relative;
+  }
+
+  /* 后缀区间高亮底带（模式 B） */
+  .suffix-band {
+    position: absolute;
+    top: -10px;
+    bottom: -10px;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1.5px dashed rgba(37, 99, 235, 0.45);
+    border-radius: 14px;
+    pointer-events: none;
+    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    z-index: 0;
+  }
+
+  .suffix-band-label {
+    position: absolute;
+    bottom: -21px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue);
+    background: #eff6ff;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+  }
+
+  /* 单个数组元素卡片 */
+  .cell-wrap {
+    flex: 1;
+    max-width: 98px;
+    min-width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ptr-stack {
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    z-index: 6;
+  }
+
+  .ptr-pill {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  }
+
+  .ptr-i { background: var(--blue); }
+  .ptr-j { background: var(--orange); }
+  .ptr-ij { background: linear-gradient(135deg, var(--blue), var(--orange)); }
+
+  .extrema-stack {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    z-index: 6;
+  }
+
+  .ext-badge {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  }
+
+  .ext-max { background: var(--green); }
+  .ext-min { background: var(--purple); }
+
+  .cell-card {
+    width: 100%;
+    height: 62px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  .cell-idx {
+    font-family: "Consolas", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+
+  .cell-val {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  /* 正负数区分色调 */
+  .cell-card.val-neg {
+    background: #fff5f5;
+    border-color: #fecaca;
+  }
+
+  .cell-card.val-neg .cell-val {
+    color: #b91c1c;
+  }
+
+  .cell-card.val-pos {
+    background: #f8fbff;
+    border-color: #cbd5e1;
+  }
+
+  .cell-card.val-zero {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  .neg-dot {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+
+  /* 高亮状态 */
+  .cell-card.hl-i {
+    border-color: var(--blue) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .cell-card.hl-j {
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .cell-card.hl-ij {
+    border-color: var(--blue) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22), 0 0 0 7px rgba(234, 88, 12, 0.14);
+    transform: translateY(-2px);
+  }
+
+  /* res[] 卡片 */
+  .res-card {
+    width: 100%;
+    height: 54px;
+    border-radius: 12px;
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.28s ease;
+  }
+
+  .res-card .cell-val {
+    font-size: 17px;
+    color: #94a3b8;
+  }
+
+  .res-card.filled {
+    border-style: solid;
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .res-card.filled .cell-val {
+    color: #15803d;
+  }
+
+  .res-card.just-written {
+    animation: popWrite 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.28);
+  }
+
+  @keyframes popWrite {
+    0% { transform: scale(0.86); }
+    55% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* 中央 PK 面板 */
+  .pk-container {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pk-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pk-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .neg-win-badge {
+    background: linear-gradient(135deg, #9333ea, #ec4899);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(147, 51, 234, 0.3);
+    animation: popWrite 0.45s ease;
+  }
+
+  .pk-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pk-vs {
+    font-family: "Consolas", monospace;
+    font-size: 13px;
+    font-weight: 900;
+    color: #94a3b8;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pk-box {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .pk-box-label {
+    font-family: "Consolas", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .pk-box-val {
+    font-family: "Consolas", monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .pk-box-sub {
+    font-family: "Consolas", monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .pk-box.winner {
+    border-color: var(--green);
+    background: var(--green-soft);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+  }
+
+  .pk-box.winner .pk-box-val {
+    color: #15803d;
+  }
+
+  .pk-stamp {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green);
+    color: #ffffff;
+  }
+
+  .pk-stamp.keep {
+    background: #64748b;
+  }
+
+  /* 模式 B 双最值监视器 */
+  .extrema-monitor {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ext-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+  }
+
+  .ext-card.max-card { border-left: 5px solid var(--green); }
+  .ext-card.min-card { border-left: 5px solid var(--purple); }
+
+  .ext-card.pulse-max {
+    background: var(--green-soft);
+    border-color: var(--green);
+    animation: popWrite 0.45s ease;
+  }
+
+  .ext-card.pulse-min {
+    background: var(--purple-soft);
+    border-color: var(--purple);
+    animation: popWrite 0.45s ease;
+  }
+
+  .ext-card-title {
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .ext-card-val {
+    font-family: "Consolas", monospace;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  /* 实时解说框 */
+  .explain-box {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--blue-border);
+    background: var(--blue-soft);
+    transition: all 0.22s ease;
+  }
+
+  .explain-box.tone-green { background: var(--green-soft); border-color: var(--green-border); }
+  .explain-box.tone-orange { background: var(--orange-soft); border-color: var(--orange-border); }
+  .explain-box.tone-purple { background: var(--purple-soft); border-color: var(--purple-border); }
+
+  .explain-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .explain-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  .tone-green .explain-tag { background: var(--green); }
+  .tone-orange .explain-tag { background: var(--orange); }
+  .tone-purple .explain-tag { background: var(--purple); }
+
+  .explain-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .explain-desc {
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.6;
+  }
+
+  /* 操作统计对比条 */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .stats-bar { grid-template-columns: 1fr; }
+  }
+
+  .stat-chip {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .stat-k {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .stat-v {
+    font-family: "Consolas", monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  /* 右侧控制区 + 代码面板 */
+  .ctrl-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .ctrl-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button.btn-play {
+    background: var(--teal);
+    color: #ffffff;
+    border-color: var(--teal);
+    min-width: 96px;
+    justify-content: center;
+  }
+
+  button.btn-play:hover:not(:disabled) {
+    background: #0f766e;
+  }
+
+  button.btn-play.playing {
+    background: var(--amber);
+    border-color: var(--amber);
+  }
+
+  .ctrl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .speed-wrap input[type="range"] {
+    width: 80px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .step-pill {
+    font-family: "Consolas", monospace;
+    font-weight: 800;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-border);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  /* 深色代码高亮面板 */
+  .code-panel {
+    background: #0f172a;
+    color: #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 0;
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 12.2px;
+    line-height: 1.68;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 1.5px 12px;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .code-line.hl-blue {
+    background: rgba(59, 130, 246, 0.26);
+    border-left-color: #60a5fa;
+    color: #ffffff;
+  }
+
+  .code-line.hl-orange {
+    background: rgba(249, 115, 22, 0.26);
+    border-left-color: #fb923c;
+    color: #ffffff;
+  }
+
+  .code-line.hl-green {
+    background: rgba(34, 197, 94, 0.25);
+    border-left-color: #4ade80;
+    color: #ffffff;
+  }
+
+  .code-line.hl-purple {
+    background: rgba(168, 85, 247, 0.28);
+    border-left-color: #c084fc;
+    color: #ffffff;
+  }
+
+  .ln {
+    width: 22px;
+    text-align: right;
+    color: #475569;
+    margin-right: 8px;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .la {
+    width: 14px;
+    color: #60a5fa;
+    font-weight: 900;
+    user-select: none;
+  }
+
+  .kw { color: #93c5fd; }
+  .fn { color: #fde047; }
+  .cm { color: #64748b; font-style: italic; }
+
+  /* 考场速记小卡片 */
+  .cheat-card {
+    background: linear-gradient(135deg, #f8fafc, #eff6ff);
+    border: 1px solid var(--blue-border);
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 12.2px;
+    color: #1e293b;
+    line-height: 1.6;
+  }
+
+  .cheat-card h3 {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 5px;
+  }
+
+  .cheat-card ul {
+    padding-left: 16px;
+  }
+
+  .cheat-card li + li {
+    margin-top: 4px;
+  }
+
+  /* SVG 弧线动画 */
+  .arc-path {
+    stroke-dasharray: 500;
+    stroke-dashoffset: 500;
+    animation: drawArc 0.42s ease forwards;
+  }
+
+  @keyframes drawArc {
+    to { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 1. 顶部标题与模式切换栏 -->
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand">
+        <a href="./index.html" class="back-link">← 返回 408 真题可视化</a>
+        <span class="badge-408">2025 408 真题</span>
+        <h1>数组后续最大乘积 <code>calMulMax(A, res, n)</code></h1>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active-a" id="tabModeA" data-mode="A">
+          <span>模式 A：暴力双循环保底解</span>
+          <span class="tab-sub">O(n²) / O(1) · 10~11分稳拿</span>
+        </button>
+        <button class="mode-tab" id="tabModeB" data-mode="B">
+          <span>模式 B：倒序后缀最值满分最优解</span>
+          <span class="tab-sub">O(n) / O(1) · 15分满分</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <div class="preset-group">
+        <span class="label-sm">预设样例：</span>
+        <button class="btn btn-preset active" data-preset="exam">1. 2025 真题原例 [1, 4, -9, 6]</button>
+        <button class="btn btn-preset" data-preset="neg">2. 负负得正大跨度 [-5, 2, -8, 3, -2]</button>
+        <button class="btn btn-preset" data-preset="zero">3. 含 0 与全负数陷阱 [-3, -1, 0, -4]</button>
+      </div>
+
+      <div class="custom-box">
+        <input type="text" id="customInput" class="custom-input" value="1, 4, -9, 6" placeholder="输入 2~8 个整数，逗号/空格分隔">
+        <button class="btn btn-primary" id="btnApply">应用</button>
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+  </header>
+
+  <!-- 主体两栏 -->
+  <main class="main-grid">
+    <!-- 2. 左侧主可视化舞台 -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎯 数组 <code>A[]</code> 与结果 <code>res[]</code> 动态演练台</div>
+        <span class="scan-dir-badge mode-a" id="scanDirBadge">扫描方向：i → 从左向右</span>
+      </div>
+
+      <!-- 数组与结果上下对齐区 -->
+      <div class="array-stage-wrap">
+        <div class="array-stage" id="arrayStage">
+          <svg class="arc-svg" id="arcSvg"></svg>
+
+          <!-- A[] 行 -->
+          <div class="row-block">
+            <div class="row-label">A[]</div>
+            <div class="cards-row" id="rowA"></div>
+          </div>
+
+          <!-- res[] 行 -->
+          <div class="row-block">
+            <div class="row-label">res[]</div>
+            <div class="cards-row" id="rowRes"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 舞台中央 PK / 双最值监视面板 -->
+      <div class="pk-container" id="pkContainer"></div>
+
+      <!-- 实时微步解说框 -->
+      <div class="explain-box" id="explainBox">
+        <div class="explain-head">
+          <span class="explain-tag" id="explainTag">准备就绪</span>
+          <span class="explain-title" id="explainTitle">初始化</span>
+        </div>
+        <div class="explain-desc" id="explainDesc">点击右侧「下一步」或按键盘 → 方向键开始演示。</div>
+      </div>
+
+      <!-- 操作统计对比条 -->
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <span class="stat-k">累计乘法运算次数</span>
+          <span class="stat-v" id="statMul" style="color:var(--orange)">0 次</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-k">累计循环步数</span>
+          <span class="stat-v" id="statLoop" style="color:var(--blue)">0 步</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-k">当前理论复杂度</span>
+          <span class="stat-v" id="statComp" style="color:var(--teal)">O(n²) / O(1)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 右侧同步 C/C++ 代码与控制区 -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">💻 考场标准 C/C++ 代码同步</div>
+        <span style="font-size:11.5px;color:var(--muted);">⌨ 支持 ← / → 步进，Space 播放</span>
+      </div>
+
+      <!-- 控制条 -->
+      <div class="ctrl-bar">
+        <div class="ctrl-btns">
+          <button class="btn" id="btnReset">↺ 重置</button>
+          <button class="btn" id="btnPrev">⬅ 上一步</button>
+          <button class="btn btn-play" id="btnPlay">▶ 自动播放</button>
+          <button class="btn btn-primary" id="btnNext">下一步 ➡</button>
+        </div>
+        <div class="ctrl-meta">
+          <div class="speed-wrap">
+            <span>播放速度：</span>
+            <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.5" value="1">
+            <strong id="speedLabel" style="color:#0f172a;min-width:30px;">1.0x</strong>
+          </div>
+          <span class="step-pill" id="stepPill">步骤 1 / 1</span>
+        </div>
+      </div>
+
+      <!-- 深色代码面板 -->
+      <div class="code-panel" id="codePanel"></div>
+
+      <!-- 底部考场速记小卡片 -->
+      <div class="cheat-card">
+        <h3>📝 408 考场拿分速记卡</h3>
+        <ul>
+          <li><strong>模式 A（暴力保底 10~11 分）：</strong>外层 <code>i</code> 从 <code>0</code> 到 <code>n-1</code>，内层 <code>j</code> 从 <code>i+1</code> 到 <code>n-1</code>。防错点：<code>maxVal</code> 必须用 <code>A[i] * A[i]</code> 初始化，严禁初始化为 <code>0</code>（防全负乘积出错）。</li>
+          <li><strong>模式 B（满分最优 15 分）：</strong>口诀<strong>「倒着扫，先更新后相乘」</strong>！先用 <code>A[i]</code> 更新 <code>sufMax</code> 和 <code>sufMin</code>（保证包含自己乘自己），再取 <code>A[i]*sufMax</code> 与 <code>A[i]*sufMin</code> 的较大者，自动通吃正数与负负得正！</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  // 预设样例
+  const PRESETS = {
+    exam: [1, 4, -9, 6],
+    neg: [-5, 2, -8, 3, -2],
+    zero: [-3, -1, 0, -4]
+  };
+
+  // 模式 A 与模式 B 严格对应的 C/C++ 代码
+  const CODE_A = [
+    { n: 1,  h: '<span class="kw">void</span> <span class="fn">calMulMax</span>(<span class="kw">int</span> A[], <span class="kw">int</span> res[], <span class="kw">int</span> n) {' },
+    { n: 2,  h: '    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {' },
+    { n: 3,  h: '        <span class="kw">int</span> maxVal = A[i] * A[i];         <span class="cm">// 用自己乘自己初始化</span>' },
+    { n: 4,  h: '        <span class="kw">for</span> (<span class="kw">int</span> j = i + 1; j &lt; n; j++) {' },
+    { n: 5,  h: '            <span class="kw">if</span> (A[i] * A[j] &gt; maxVal) {' },
+    { n: 6,  h: '                maxVal = A[i] * A[j];     <span class="cm">// 刷新最大值</span>' },
+    { n: 7,  h: '            }' },
+    { n: 8,  h: '        }' },
+    { n: 9,  h: '        res[i] = maxVal;                  <span class="cm">// 写入结果数组</span>' },
+    { n: 10, h: '    }' },
+    { n: 11, h: '}' }
+  ];
+
+  const CODE_B = [
+    { n: 1,  h: '<span class="kw">void</span> <span class="fn">calMulMax</span>(<span class="kw">int</span> A[], <span class="kw">int</span> res[], <span class="kw">int</span> n) {' },
+    { n: 2,  h: '    <span class="kw">if</span> (n &lt;= 0) <span class="kw">return</span>;' },
+    { n: 3,  h: '    <span class="kw">int</span> sufMax = A[n - 1], sufMin = A[n - 1]; <span class="cm">// 后缀最值初始化</span>' },
+    { n: 4,  h: '    <span class="kw">for</span> (<span class="kw">int</span> i = n - 1; i &gt;= 0; i--) {        <span class="cm">// 从右向左扫描</span>' },
+    { n: 5,  h: '        <span class="kw">if</span> (A[i] &gt; sufMax) sufMax = A[i];     <span class="cm">// 先更新后缀最大</span>' },
+    { n: 6,  h: '        <span class="kw">if</span> (A[i] &lt; sufMin) sufMin = A[i];     <span class="cm">// 先更新后缀最小</span>' },
+    { n: 7,  h: '        <span class="kw">int</span> p1 = A[i] * sufMax;               <span class="cm">// 乘后缀最大</span>' },
+    { n: 8,  h: '        <span class="kw">int</span> p2 = A[i] * sufMin;               <span class="cm">// 乘后缀最小(负负得正)</span>' },
+    { n: 9,  h: '        res[i] = (p1 &gt; p2) ? p1 : p2;         <span class="cm">// 取较大者写入 res[i]</span>' },
+    { n: 10, h: '    }' },
+    { n: 11, h: '}' }
+  ];
+
+  // 状态变量
+  let mode = 'A';
+  let arr = [...PRESETS.exam];
+  let steps = [];
+  let stepIdx = 0;
+  let isPlaying = false;
+  let timer = null;
+
+  // DOM 引用
+  const tabModeA = document.getElementById('tabModeA');
+  const tabModeB = document.getElementById('tabModeB');
+  const customInput = document.getElementById('customInput');
+  const btnApply = document.getElementById('btnApply');
+  const errorMsg = document.getElementById('errorMsg');
+  const scanDirBadge = document.getElementById('scanDirBadge');
+  const arrayStage = document.getElementById('arrayStage');
+  const arcSvg = document.getElementById('arcSvg');
+  const rowA = document.getElementById('rowA');
+  const rowRes = document.getElementById('rowRes');
+  const pkContainer = document.getElementById('pkContainer');
+  const explainBox = document.getElementById('explainBox');
+  const explainTag = document.getElementById('explainTag');
+  const explainTitle = document.getElementById('explainTitle');
+  const explainDesc = document.getElementById('explainDesc');
+  const statMul = document.getElementById('statMul');
+  const statLoop = document.getElementById('statLoop');
+  const statComp = document.getElementById('statComp');
+  const codePanel = document.getElementById('codePanel');
+  const btnReset = document.getElementById('btnReset');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnNext = document.getElementById('btnNext');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedLabel = document.getElementById('speedLabel');
+  const stepPill = document.getElementById('stepPill');
+
+  function fmtNum(x) {
+    return x < 0 ? `(${x})` : String(x);
+  }
+
+  // ==========================================
+  // 生成模式 A（暴力双循环）确定性步骤快照
+  // ==========================================
+  function buildStepsA(data) {
+    const n = data.length;
+    const out = [];
+    const res = new Array(n).fill(null);
+    let mulCnt = 0;
+    let loopCnt = 0;
+
+    out.push({
+      mode: 'A', i: null, j: null, res: [...res], writtenIdx: null,
+      maxVal: null, curProd: null, updated: false, pkActive: false,
+      mulCnt, loopCnt, line: 1, lineCls: 'hl-blue', tone: 'blue',
+      tag: '准备就绪',
+      title: `暴力双循环保底解：数组长度 n = ${n}`,
+      desc: `外层指针 i 从 0 到 ${n - 1}，对每个 A[i] 枚举所有 j >= i 的元素计算乘积，不断刷新 maxVal 后写入 res[i]。`
+    });
+
+    for (let i = 0; i < n; i++) {
+      loopCnt++;
+      let maxVal = data[i] * data[i];
+      mulCnt++;
+
+      out.push({
+        mode: 'A', i, j: i, res: [...res], writtenIdx: null,
+        maxVal, curProd: maxVal, updated: true, pkActive: true, isInit: true,
+        mulCnt, loopCnt, line: 3, lineCls: 'hl-orange', tone: 'orange',
+        tag: `第 ${i + 1} 轮 · 初始化`,
+        title: `i = ${i}：先算自己乘自己 ${fmtNum(data[i])} × ${fmtNum(data[i])} = ${maxVal}`,
+        desc: `题目条件 0 <= i <= j <= n-1 允许 j == i！直接用 A[${i}] * A[${i}] = ${maxVal} 初始化 maxVal，绝不写成 0，防止全负乘积出错。`
+      });
+
+      for (let j = i + 1; j < n; j++) {
+        loopCnt++;
+        const prod = data[i] * data[j];
+        mulCnt++;
+        const isBetter = prod > maxVal;
+
+        if (isBetter) {
+          const oldMax = maxVal;
+          maxVal = prod;
+          out.push({
+            mode: 'A', i, j, res: [...res], writtenIdx: null,
+            maxVal, oldMax, curProd: prod, updated: true, pkActive: true, isInit: false,
+            mulCnt, loopCnt, line: 6, lineCls: 'hl-green', tone: 'green',
+            tag: '刷新最大值！',
+            title: `A[${i}] × A[${j}] = ${fmtNum(data[i])} × ${fmtNum(data[j])} = ${prod} > ${oldMax}`,
+            desc: `当前乘积 ${prod} 击败了旧的 maxVal（${oldMax}），立刻将 maxVal 刷新为 ${prod}！`
+          });
+        } else {
+          out.push({
+            mode: 'A', i, j, res: [...res], writtenIdx: null,
+            maxVal, oldMax: maxVal, curProd: prod, updated: false, pkActive: true, isInit: false,
+            mulCnt, loopCnt, line: 5, lineCls: 'hl-blue', tone: 'blue',
+            tag: '比较未刷新',
+            title: `A[${i}] × A[${j}] = ${fmtNum(data[i])} × ${fmtNum(data[j])} = ${prod} <= ${maxVal}`,
+            desc: `当前乘积 ${prod} 没有超过 maxVal（${maxVal}），保持 maxVal = ${maxVal} 不变，j 继续向右移动。`
+          });
+        }
+      }
+
+      res[i] = maxVal;
+      out.push({
+        mode: 'A', i, j: null, res: [...res], writtenIdx: i,
+        maxVal, curProd: null, updated: false, pkActive: false,
+        mulCnt, loopCnt, line: 9, lineCls: 'hl-green', tone: 'green',
+        tag: `写入 res[${i}]`,
+        title: `本轮扫描结束，将最终 maxVal = ${maxVal} 写入 res[${i}]`,
+        desc: `A[${i}] 与其自身及所有后续元素的最大乘积已确定为 ${maxVal}，安全填入结果数组 res[${i}]！`
+      });
+    }
+
+    out.push({
+      mode: 'A', i: null, j: null, res: [...res], writtenIdx: null,
+      maxVal: null, curProd: null, updated: false, pkActive: false,
+      mulCnt, loopCnt, line: 11, lineCls: 'hl-green', tone: 'green',
+      tag: '🎉 计算完成',
+      title: `暴力解完成！res = [${res.join(', ')}]`,
+      desc: `共执行 ${mulCnt} 次乘法、${loopCnt} 次循环步。代码仅 9 行零绕弯，考场稳拿 10~11 分！点击顶部切换「模式 B」对比 O(n) 满分最优解。`
+    });
+
+    return out;
+  }
+
+  // ==========================================
+  // 生成模式 B（倒序后缀最值）确定性步骤快照
+  // ==========================================
+  function buildStepsB(data) {
+    const n = data.length;
+    const out = [];
+    const res = new Array(n).fill(null);
+    let mulCnt = 0;
+    let loopCnt = 0;
+
+    let sufMax = data[n - 1];
+    let sufMin = data[n - 1];
+    let maxIdx = n - 1;
+    let minIdx = n - 1;
+
+    out.push({
+      mode: 'B', i: null, suffixStart: n - 1, res: [...res], writtenIdx: null,
+      sufMax, sufMin, maxIdx, minIdx, pulseMax: true, pulseMin: true,
+      p1: null, p2: null, winner: null, negWin: false,
+      mulCnt, loopCnt, line: 3, lineCls: 'hl-blue', tone: 'blue',
+      tag: '后缀最值初始化',
+      title: `从最右端初始化：sufMax = A[${n - 1}] = ${sufMax}，sufMin = A[${n - 1}] = ${sufMin}`,
+      desc: `想要 O(n) 一次扫完，关键在于「从右向左」倒着扫！手里实时攥着后缀区间 [i ... n-1] 的最大值 sufMax 和最小值 sufMin。`
+    });
+
+    for (let i = n - 1; i >= 0; i--) {
+      loopCnt++;
+      const val = data[i];
+      let updatedMax = false;
+      let updatedMin = false;
+
+      if (val > sufMax) {
+        sufMax = val;
+        maxIdx = i;
+        updatedMax = true;
+      }
+      if (val < sufMin) {
+        sufMin = val;
+        minIdx = i;
+        updatedMin = true;
+      }
+
+      if (updatedMax || updatedMin) {
+        const isNegSelfReminder = (val < 0 && updatedMin);
+        out.push({
+          mode: 'B', i, suffixStart: i, res: [...res], writtenIdx: null,
+          sufMax, sufMin, maxIdx, minIdx, pulseMax: updatedMax, pulseMin: updatedMin,
+          p1: null, p2: null, winner: null, negWin: false,
+          mulCnt, loopCnt,
+          line: updatedMin ? 6 : 5,
+          lineCls: updatedMin ? 'hl-purple' : 'hl-green',
+          tone: updatedMin ? 'purple' : 'green',
+          tag: '先更新后缀最值',
+          title: `i = ${i}（A[${i}] = ${val}）：更新 ${updatedMax ? `sufMax = ${sufMax}` : ''}${updatedMax && updatedMin ? ' 且 ' : ''}${updatedMin ? `sufMin = ${sufMin}` : ''}`,
+          desc: isNegSelfReminder
+            ? `🔥 关键提醒：必须先用 ${val} 更新 sufMin = ${sufMin}，再去做乘法！这样下面才能算到 ${fmtNum(val)} × ${fmtNum(val)} = ${val * val}，否则就会漏掉自己乘自己！`
+            : `将 A[${i}] = ${val} 纳入后缀区间 [${i} ... ${n - 1}]，刷新后缀最值，确保接下来的乘法包含 j == i 的情况。`
+        });
+      } else {
+        out.push({
+          mode: 'B', i, suffixStart: i, res: [...res], writtenIdx: null,
+          sufMax, sufMin, maxIdx, minIdx, pulseMax: false, pulseMin: false,
+          p1: null, p2: null, winner: null, negWin: false,
+          mulCnt, loopCnt, line: 5, lineCls: 'hl-blue', tone: 'blue',
+          tag: '检查后缀最值',
+          title: `i = ${i}（A[${i}] = ${val}）：未打破极值，保持 sufMax = ${sufMax}，sufMin = ${sufMin}`,
+          desc: `${val} 介于 [${sufMin}, ${sufMax}] 之间，后缀最大值与最小值均保持不变，准备进入二选一乘法 PK！`
+        });
+      }
+
+      // 计算 p1 和 p2 并写入 res[i]
+      const p1 = val * sufMax;
+      const p2 = val * sufMin;
+      mulCnt += 2;
+      const win = p1 >= p2 ? 'p1' : 'p2';
+      const ans = p1 > p2 ? p1 : p2;
+      const negWin = (val < 0 && sufMin < 0 && p2 >= p1);
+      res[i] = ans;
+
+      out.push({
+        mode: 'B', i, suffixStart: i, res: [...res], writtenIdx: i,
+        sufMax, sufMin, maxIdx, minIdx, pulseMax: false, pulseMin: false,
+        p1, p2, winner: win, negWin,
+        mulCnt, loopCnt, line: 9, lineCls: 'hl-green', tone: negWin ? 'purple' : 'green',
+        tag: negWin ? '✨ 负负得正！写入 res' : `二选一胜出 · 写入 res[${i}]`,
+        title: `p1 = ${p1} vs p2 = ${p2} → 胜出 ${ans} 写入 res[${i}]`,
+        desc: negWin
+          ? `因为 A[${i}] = ${val} 是负数，乘以后缀最小值 sufMin = ${sufMin} 触发「负负得正」得到 ${p2}，远大于乘以后缀最大值得到的 ${p1}！直接写入 res[${i}] = ${ans}。`
+          : `直接比较 p1 = ${fmtNum(val)} × ${fmtNum(sufMax)} = ${p1} 与 p2 = ${fmtNum(val)} × ${fmtNum(sufMin)} = ${p2}，较大值 ${ans} 写入 res[${i}]，连正负分类讨论都省了！`
+      });
+    }
+
+    out.push({
+      mode: 'B', i: null, suffixStart: 0, res: [...res], writtenIdx: null,
+      sufMax, sufMin, maxIdx, minIdx, pulseMax: false, pulseMin: false,
+      p1: null, p2: null, winner: null, negWin: false,
+      mulCnt, loopCnt, line: 11, lineCls: 'hl-green', tone: 'green',
+      tag: '🏆 满分最优解完成',
+      title: `O(n) 单次扫描完成！res = [${res.join(', ')}]`,
+      desc: `仅用 ${loopCnt} 次循环步、${mulCnt} 次乘法就算出全部结果！时间复杂度 O(n)，空间复杂度 O(1)，稳稳拿下 2025 真题 15 分满分！`
+    });
+
+    return out;
+  }
+
+  // 渲染代码骨架
+  function renderCodeShell() {
+    const lines = mode === 'A' ? CODE_A : CODE_B;
+    codePanel.innerHTML = lines.map(l => `
+      <div class="code-line" id="cl-${l.n}">
+        <span class="ln">${l.n}</span>
+        <span class="la" id="ca-${l.n}"></span>
+        <span>${l.h}</span>
+      </div>
+    `).join('');
+  }
+
+  // 绘制模式 A 的 SVG 连接弧线（基于真实 DOM 坐标自适应）
+  function drawArc(st) {
+    if (st.mode !== 'A' || st.i === null || st.j === null) {
+      arcSvg.innerHTML = '';
+      return;
+    }
+    const elI = document.getElementById(`card-a-${st.i}`);
+    const elJ = document.getElementById(`card-a-${st.j}`);
+    if (!elI || !elJ) {
+      arcSvg.innerHTML = '';
+      return;
+    }
+
+    const stageRect = arrayStage.getBoundingClientRect();
+    const rI = elI.getBoundingClientRect();
+    const rJ = elJ.getBoundingClientRect();
+
+    const x1 = rI.left - stageRect.left + rI.width / 2;
+    const x2 = rJ.left - stageRect.left + rJ.width / 2;
+    const yBase = rI.top - stageRect.top - 2;
+    const formula = `${fmtNum(arr[st.i])} × ${fmtNum(arr[st.j])} = ${st.curProd}`;
+    const labelW = Math.max(96, formula.length * 7.6);
+    const color = st.updated ? '#16a34a' : '#ea580c';
+
+    let pathD = '';
+    let lx = (x1 + x2) / 2;
+    let ly = 14;
+
+    if (st.i === st.j) {
+      // 自己乘自己：画一个精致的顶部小回环弧
+      pathD = `M ${x1 - 14} ${yBase - 26} C ${x1 - 28} ${yBase - 62}, ${x1 + 28} ${yBase - 62}, ${x1 + 14} ${yBase - 26}`;
+      ly = 12;
+    } else {
+      const midX = (x1 + x2) / 2;
+      const ctrlY = Math.max(4, yBase - 66);
+      pathD = `M ${x1} ${yBase - 26} Q ${midX} ${ctrlY} ${x2} ${yBase - 26}`;
+      ly = 14;
+    }
+
+    arcSvg.setAttribute('viewBox', `0 0 ${stageRect.width} 92`);
+    arcSvg.innerHTML = `
+      <defs>
+        <marker id="arc-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="${color}" />
+        </marker>
+      </defs>
+      <path class="arc-path" d="${pathD}" fill="none" stroke="${color}" stroke-width="2.6" marker-end="url(#arc-head)" />
+      <rect x="${lx - labelW / 2}" y="${ly - 10}" width="${labelW}" height="21" rx="10.5" fill="#ffffff" stroke="${color}" stroke-width="1.6" />
+      <text x="${lx}" y="${ly + 1}" text-anchor="middle" dominant-baseline="central"
+            font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="${color}">${formula}</text>
+    `;
+  }
+
+  // 更新模式 B 后缀高亮区间底带
+  function updateSuffixBand(st) {
+    const oldBand = document.getElementById('suffixBand');
+    if (oldBand) oldBand.remove();
+    if (st.mode !== 'B' || st.suffixStart === null) return;
+
+    const firstEl = document.getElementById(`card-a-${st.suffixStart}`);
+    const lastEl = document.getElementById(`card-a-${arr.length - 1}`);
+    if (!firstEl || !lastEl) return;
+
+    const rowRect = rowA.getBoundingClientRect();
+    const r1 = firstEl.getBoundingClientRect();
+    const r2 = lastEl.getBoundingClientRect();
+
+    const band = document.createElement('div');
+    band.id = 'suffixBand';
+    band.className = 'suffix-band';
+    band.style.left = (r1.left - rowRect.left - 8) + 'px';
+    band.style.width = (r2.right - r1.left + 16) + 'px';
+    band.innerHTML = `<span class="suffix-band-label">已扫描后缀区间 [${st.suffixStart} ... ${arr.length - 1}]</span>`;
+    rowA.appendChild(band);
+  }
+
+  // 渲染当前步
+  function render() {
+    const st = steps[stepIdx];
+    if (!st) return;
+
+    stepPill.textContent = `步骤 ${stepIdx + 1} / ${steps.length}`;
+    btnPrev.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx === steps.length - 1;
+
+    // 扫描方向徽章
+    if (mode === 'A') {
+      scanDirBadge.textContent = '扫描方向：i → 从左向右（双重枚举）';
+      scanDirBadge.className = 'scan-dir-badge mode-a';
+    } else {
+      scanDirBadge.textContent = '扫描方向：← 从右向左（后缀最值）';
+      scanDirBadge.className = 'scan-dir-badge';
+    }
+
+    // 1. 渲染 A[] 卡片
+    rowA.innerHTML = arr.map((v, idx) => {
+      const valCls = v < 0 ? 'val-neg' : (v > 0 ? 'val-pos' : 'val-zero');
+      let hlCls = '';
+      let ptrHtml = '';
+      let extHtml = '';
+
+      if (st.mode === 'A') {
+        if (st.i === idx && st.j === idx) {
+          hlCls = 'hl-ij';
+          ptrHtml = `<div class="ptr-stack"><span class="ptr-pill ptr-ij">i, j</span></div>`;
+        } else if (st.i === idx) {
+          hlCls = 'hl-i';
+          ptrHtml = `<div class="ptr-stack"><span class="ptr-pill ptr-i">i</span></div>`;
+        } else if (st.j === idx) {
+          hlCls = 'hl-j';
+          ptrHtml = `<div class="ptr-stack"><span class="ptr-pill ptr-j">j</span></div>`;
+        }
+      } else {
+        if (st.i === idx) {
+          hlCls = 'hl-i';
+          ptrHtml = `<div class="ptr-stack"><span class="ptr-pill ptr-i">i</span></div>`;
+        }
+        const badges = [];
+        if (st.maxIdx === idx) badges.push('<span class="ext-badge ext-max">sufMax</span>');
+        if (st.minIdx === idx) badges.push('<span class="ext-badge ext-min">sufMin</span>');
+        if (badges.length) extHtml = `<div class="extrema-stack">${badges.join('')}</div>`;
+      }
+
+      return `
+        <div class="cell-wrap">
+          ${ptrHtml}
+          <div class="cell-card ${valCls} ${hlCls}" id="card-a-${idx}">
+            ${v < 0 ? '<span class="neg-dot">负</span>' : ''}
+            <span class="cell-idx">[${idx}]</span>
+            <span class="cell-val">${v}</span>
+          </div>
+          ${extHtml}
+        </div>
+      `;
+    }).join('');
+
+    // 2. 渲染 res[] 卡片
+    rowRes.innerHTML = st.res.map((v, idx) => {
+      const filled = v !== null;
+      const just = st.writtenIdx === idx;
+      return `
+        <div class="cell-wrap">
+          <div class="res-card ${filled ? 'filled' : ''} ${just ? 'just-written' : ''}">
+            <span class="cell-idx">[${idx}]</span>
+            <span class="cell-val">${filled ? v : '?'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // 3. 渲染中央 PK / 双最值面板
+    if (st.mode === 'A') {
+      if (st.pkActive) {
+        const leftVal = st.isInit ? '初始化' : st.oldMax;
+        pkContainer.innerHTML = `
+          <div class="pk-title-row">
+            <span class="pk-title">⚔️ 当前乘积 vs maxVal 实时 PK 面板</span>
+          </div>
+          <div class="pk-grid-2">
+            <div class="pk-box ${!st.updated ? 'winner' : ''}">
+              <div class="pk-box-label">原 maxVal</div>
+              <div class="pk-box-val">${leftVal}</div>
+              ${!st.updated ? '<span class="pk-stamp keep">保持不变</span>' : '<div class="pk-box-sub">被超越</div>'}
+            </div>
+            <div class="pk-vs">VS</div>
+            <div class="pk-box ${st.updated ? 'winner' : ''}">
+              <div class="pk-box-label">A[${st.i}] × A[${st.j}]</div>
+              <div class="pk-box-val">${st.curProd}</div>
+              <div class="pk-box-sub">${fmtNum(arr[st.i])} × ${fmtNum(arr[st.j])}</div>
+              ${st.updated ? `<span class="pk-stamp">${st.isInit ? '初始化 maxVal!' : '更新 maxVal!'}</span>` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        pkContainer.innerHTML = `
+          <div class="pk-title-row">
+            <span class="pk-title">⚔️ 当前乘积 vs maxVal 实时 PK 面板</span>
+          </div>
+          <div style="text-align:center;color:var(--muted);font-size:13px;padding:12px 0;">
+            ${st.maxVal !== null ? `本轮最终最大值 <strong>maxVal = ${st.maxVal}</strong> 已写入 res[${st.writtenIdx}]` : '等待进入循环，比较 A[i] × A[j] 与 maxVal...'}
+          </div>
+        `;
+      }
+    } else {
+      const hasPK = st.p1 !== null && st.p2 !== null;
+      pkContainer.innerHTML = `
+        <div class="pk-title-row">
+          <span class="pk-title">📊 双最值监视器 + 二选一 PK 面板</span>
+          ${st.negWin ? '<span class="neg-win-badge">✨ 负负得正！</span>' : ''}
+        </div>
+        <div class="extrema-monitor">
+          <div class="ext-card max-card ${st.pulseMax ? 'pulse-max' : ''}">
+            <span class="ext-card-title">sufMax（后缀最大）</span>
+            <span class="ext-card-val" style="color:var(--green)">${st.sufMax}</span>
+          </div>
+          <div class="ext-card min-card ${st.pulseMin ? 'pulse-min' : ''}">
+            <span class="ext-card-title">sufMin（后缀最小）</span>
+            <span class="ext-card-val" style="color:var(--purple)">${st.sufMin}</span>
+          </div>
+        </div>
+        ${hasPK ? `
+          <div class="pk-grid-2">
+            <div class="pk-box ${st.winner === 'p1' ? 'winner' : ''}">
+              <div class="pk-box-label">p1 = A[${st.i}] × sufMax</div>
+              <div class="pk-box-val">${st.p1}</div>
+              <div class="pk-box-sub">${fmtNum(arr[st.i])} × ${fmtNum(st.sufMax)}</div>
+              ${st.winner === 'p1' ? `<span class="pk-stamp">胜出写入 res[${st.i}]</span>` : ''}
+            </div>
+            <div class="pk-vs">VS</div>
+            <div class="pk-box ${st.winner === 'p2' ? 'winner' : ''}">
+              <div class="pk-box-label">p2 = A[${st.i}] × sufMin</div>
+              <div class="pk-box-val">${st.p2}</div>
+              <div class="pk-box-sub">${fmtNum(arr[st.i])} × ${fmtNum(st.sufMin)}</div>
+              ${st.winner === 'p2' ? `<span class="pk-stamp">胜出写入 res[${st.i}]</span>` : ''}
+            </div>
+          </div>
+        ` : `
+          <div style="text-align:center;color:var(--muted);font-size:12.5px;padding:6px 0;">
+            更新完后缀最值后，将并排比较 <code>p1 = A[i]*sufMax</code> 与 <code>p2 = A[i]*sufMin</code>
+          </div>
+        `}
+      `;
+    }
+
+    // 4. 更新解说框与统计条
+    explainBox.className = 'explain-box' + (st.tone && st.tone !== 'blue' ? ` tone-${st.tone}` : '');
+    explainTag.textContent = st.tag;
+    explainTitle.textContent = st.title;
+    explainDesc.textContent = st.desc;
+
+    statMul.textContent = `${st.mulCnt} 次`;
+    statLoop.textContent = `${st.loopCnt} 步`;
+    statComp.textContent = mode === 'A' ? 'O(n²) 时间 / O(1) 空间' : 'O(n) 时间 / O(1) 空间';
+
+    // 5. 更新代码高亮
+    const lines = mode === 'A' ? CODE_A : CODE_B;
+    lines.forEach(l => {
+      const el = document.getElementById(`cl-${l.n}`);
+      const ar = document.getElementById(`ca-${l.n}`);
+      if (!el) return;
+      el.className = 'code-line';
+      ar.textContent = '';
+      if (l.n === st.line) {
+        el.classList.add(st.lineCls || 'hl-blue');
+        ar.textContent = '▶';
+      }
+    });
+
+    // 6. 下一帧绘制依赖 DOM 坐标的 SVG 弧线与后缀色带
+    requestAnimationFrame(() => {
+      drawArc(st);
+      updateSuffixBand(st);
+    });
+  }
+
+  // 重新构建当前模式与数组的步骤
+  function rebuild() {
+    stopPlay();
+    renderCodeShell();
+    steps = mode === 'A' ? buildStepsA(arr) : buildStepsB(arr);
+    stepIdx = 0;
+    render();
+  }
+
+  // 播放控制
+  function getDelay() {
+    return Math.round(1150 / parseFloat(speedSlider.value));
+  }
+
+  function startPlay() {
+    if (stepIdx >= steps.length - 1) {
+      stepIdx = 0;
+      render();
+    }
+    isPlaying = true;
+    btnPlay.textContent = '⏸ 暂停';
+    btnPlay.classList.add('playing');
+    timer = setInterval(() => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, getDelay());
+  }
+
+  function stopPlay() {
+    isPlaying = false;
+    clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = '▶ 自动播放';
+    btnPlay.classList.remove('playing');
+  }
+
+  function showErr(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('show');
+  }
+
+  function clearErr() {
+    errorMsg.classList.remove('show');
+  }
+
+  // 模式切换事件
+  tabModeA.addEventListener('click', () => {
+    if (mode === 'A') return;
+    mode = 'A';
+    tabModeA.classList.add('active-a');
+    tabModeB.classList.remove('active-b');
+    rebuild();
+  });
+
+  tabModeB.addEventListener('click', () => {
+    if (mode === 'B') return;
+    mode = 'B';
+    tabModeB.classList.add('active-b');
+    tabModeA.classList.remove('active-a');
+    rebuild();
+  });
+
+  // 预设按钮事件
+  document.querySelectorAll('.btn-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearErr();
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      arr = [...PRESETS[btn.dataset.preset]];
+      customInput.value = arr.join(', ');
+      rebuild();
+    });
+  });
+
+  // 自定义数组应用
+  btnApply.addEventListener('click', () => {
+    clearErr();
+    const raw = customInput.value.trim();
+    if (!raw) {
+      showErr('请输入 2~8 个整数，用逗号或空格分隔（例如：1, 4, -9, 6）。');
+      return;
+    }
+    const parts = raw.split(/[,，\s]+/).filter(Boolean);
+    if (parts.length < 2 || parts.length > 8) {
+      showErr('为了保证画布清晰展示，请输入 2 到 8 个整数。');
+      return;
+    }
+    const parsed = [];
+    for (const p of parts) {
+      if (!/^-?\d+$/.test(p)) {
+        showErr(`“${p}” 不是有效整数，请仅输入 -99 到 99 之间的整数。`);
+        return;
+      }
+      const num = Number(p);
+      if (num < -99 || num > 99) {
+        showErr(`数值 ${num} 超出展示范围，请输入 -99 到 99 之间的整数。`);
+        return;
+      }
+      parsed.push(num);
+    }
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    arr = parsed;
+    rebuild();
+  });
+
+  // 播放按钮事件
+  btnReset.addEventListener('click', () => { stopPlay(); stepIdx = 0; render(); });
+  btnPrev.addEventListener('click', () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } });
+  btnPlay.addEventListener('click', () => { isPlaying ? stopPlay() : startPlay(); });
+
+  speedSlider.addEventListener('input', () => {
+    speedLabel.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+    if (isPlaying) { stopPlay(); startPlay(); }
+  });
+
+  // 键盘快捷键：← / → 步进，Space 播放/暂停
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stopPlay();
+      if (stepIdx < steps.length - 1) { stepIdx++; render(); }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stopPlay();
+      if (stepIdx > 0) { stepIdx--; render(); }
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      isPlaying ? stopPlay() : startPlay();
+    }
+  });
+
+  // 窗口缩放时重绘 SVG 弧线与后缀高亮区间
+  window.addEventListener('resize', () => {
+    if (steps[stepIdx]) {
+      drawArc(steps[stepIdx]);
+      updateSuffixBand(steps[stepIdx]);
+    }
+  });
+
+  // 启动
+  rebuild();
+})();
+</script>
+</body>
+</html>

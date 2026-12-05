@@ -49,6 +49,20 @@ window.EXAM_408_VISUALIZATIONS = [
     query: 'mode=2021'
   },
   {
+    id: '2022-41',
+    year: 2022,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 13,
+    title: '顺序存储二叉树判定 BST',
+    approach: '中序遍历严格递增 + 全局前驱引用 int &pre',
+    summary: '演示顺序存储数组 SqBiTNode[] 的 2*i+1 / 2*i+2 下标映射、递归调用栈回溯短路与中序前驱比较，含真题 T1/T2 及经典陷阱用例。',
+    tags: ['二叉排序树', '顺序存储', '中序遍历', '递归'],
+    complexity: { time: 'O(n)', space: 'O(h)' },
+    file: '2022_408_bst_dfs_pre.html'
+  },
+  {
     id: '2023-41',
     year: 2023,
     questionNo: 41,
@@ -62,5 +76,33 @@ window.EXAM_408_VISUALIZATIONS = [
     complexity: { time: 'O(n²)', space: 'O(1)' },
     file: '408_2021_el_2023_k.html',
     query: 'mode=2023'
+  },
+  {
+    id: '2024-41',
+    year: 2024,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 13,
+    title: '判定有向图是否存在唯一拓扑序列',
+    approach: '笔记公式清零版 / inDeg[] 数组 O(|V|²) 满分版',
+    summary: '对比两种拓扑排序判定 uniquely(MGraph G) 实现，每轮统计入度为 0 的顶点数 zeroCnt，含唯一拓扑、菱形反例与有环死锁图例。',
+    tags: ['拓扑排序', '有向图', '邻接矩阵', '入度'],
+    complexity: { time: 'O(|V|²)', space: 'O(|V|)' },
+    file: '2024_408.html'
+  },
+  {
+    id: '2025-41',
+    year: 2025,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 13,
+    title: '数组后续最大乘积 calMulMax',
+    approach: '暴力双循环保底解 / 倒序后缀最值 O(n) 最优解',
+    summary: '计算 A[i] 与后续元素 A[j] (j ≥ i) 的最大乘积并写入 res[i]，支持双模式对比、负负得正跨度演示与自定义数组输入。',
+    tags: ['数组', '后缀最值', '双模式对比', '贪心'],
+    complexity: { time: 'O(n)', space: 'O(1)' },
+    file: '2025_408_calmulmax.html'
   }
 ];

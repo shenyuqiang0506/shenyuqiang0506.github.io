@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2024 408 真题可视化：判定有向图是否存在唯一拓扑序列</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --blue-soft: #eff6ff;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --orange: #ea580c;
+            --orange-soft: #fff7ed;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --radius: 14px;
+            --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 12px 14px 18px;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1420px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 顶部控制栏 */
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .topbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        .back-link:hover {
+            color: var(--blue);
+            border-color: #bfdbfe;
+            background: var(--blue-soft);
+        }
+
+        .badge-408 {
+            background: linear-gradient(135deg, #2563eb, #059669);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+        }
+
+        .brand h1 {
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        /* 模式切换 Tab */
+        .mode-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            gap: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .mode-tab:hover {
+            color: var(--text);
+        }
+
+        .mode-tab.active {
+            background: #ffffff;
+            color: var(--blue);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .mode-tab.active.mode-b {
+            color: var(--emerald);
+        }
+
+        /* 预设按钮 + 状态胶囊 */
+        .subbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .label-sm {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        button.btn {
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button.btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        button.btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        button.btn-preset.active {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+        }
+
+        .status-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill {
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+        }
+
+        .pill-round {
+            background: var(--blue-soft);
+            border-color: #bfdbfe;
+            color: var(--blue);
+        }
+
+        .pill-zero {
+            background: var(--amber-soft);
+            border-color: #fde68a;
+            color: #b45309;
+        }
+
+        .pill-zero.ok {
+            background: var(--emerald-soft);
+            border-color: #a7f3d0;
+            color: var(--emerald);
+        }
+
+        .pill-zero.err {
+            background: var(--red-soft);
+            border-color: #fecaca;
+            color: var(--red);
+        }
+
+        .pill-result.ok {
+            background: #059669;
+            border-color: #059669;
+            color: #fff;
+        }
+
+        .pill-result.err {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #fff;
+        }
+
+        /* 主体三栏 */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.02fr 1.05fr 1.18fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1140px) {
+            .main-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .col-right {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .panel-sub {
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        /* 左栏：有向图 SVG 画布 */
+        .graph-wrap {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        svg#graphSvg {
+            width: 100%;
+            height: 100%;
+            max-width: 400px;
+            max-height: 300px;
+            display: block;
+        }
+
+        .pulse-ring {
+            animation: ringPulse 1.1s ease-in-out infinite;
+        }
+
+        @keyframes ringPulse {
+            0%, 100% {
+                opacity: 0.35;
+                stroke-width: 3.5;
+            }
+            50% {
+                opacity: 0.9;
+                stroke-width: 7.5;
+            }
+        }
+
+        .conflict-blink {
+            animation: conflictFlash 0.65s ease-in-out infinite alternate;
+        }
+
+        @keyframes conflictFlash {
+            from {
+                stroke-width: 3;
+                opacity: 0.7;
+            }
+            to {
+                stroke-width: 6;
+                opacity: 1;
+            }
+        }
+
+        /* 拓扑序列进度条 */
+        .topo-bar {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .topo-bar-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .topo-seq {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 30px;
+        }
+
+        .topo-chip {
+            background: var(--emerald);
+            color: #fff;
+            font-family: "Consolas", monospace;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 3px 11px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+            animation: chipIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .topo-chip.err {
+            background: var(--red);
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+        }
+
+        .topo-arrow {
+            color: #94a3b8;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        @keyframes chipIn {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* 中栏：邻接矩阵 + 状态数组条 */
+        .matrix-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .matrix-table {
+            border-collapse: separate;
+            border-spacing: 5px;
+            user-select: none;
+        }
+
+        .matrix-table th {
+            font-family: "Consolas", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 4px 6px;
+            text-align: center;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .matrix-table th.th-col-hl {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .matrix-table th.th-row-hl {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .m-cell {
+            width: 56px;
+            height: 44px;
+            text-align: center;
+            vertical-align: middle;
+            font-family: "Consolas", monospace;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: 9px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .m-cell.is-one {
+            color: #0f172a;
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }
+
+        .m-cell.is-diag {
+            background: #f1f5f9;
+            color: #cbd5e1;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+
+        .m-cell:not(.is-diag):hover {
+            border-color: #64748b;
+            transform: scale(1.04);
+        }
+
+        .m-cell.col-hl {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .m-cell.row-hl {
+            background: #fff7ed;
+            border-color: #fdba74;
+        }
+
+        .m-cell.focus-col-one {
+            background: #2563eb !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+            transform: scale(1.08);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+        .m-cell.focus-row-one {
+            background: #ea580c !important;
+            border-color: #c2410c !important;
+            color: #ffffff !important;
+            transform: scale(1.08);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25);
+        }
+
+        .m-cell.cleared-cell {
+            background: #fef2f2 !important;
+            border-color: #fca5a5 !important;
+            color: #dc2626 !important;
+            font-size: 12.5px;
+        }
+
+        .m-cell.cleared-cell .old-one {
+            text-decoration: line-through;
+            opacity: 0.6;
+            margin-right: 2px;
+        }
+
+        /* 状态数组条 */
+        .arrays-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .arr-block {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .arr-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-family: "Consolas", monospace;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .arr-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .arr-cell {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 5px 4px;
+            text-align: center;
+            font-family: "Consolas", monospace;
+            transition: all 0.22s ease;
+        }
+
+        .arr-idx {
+            font-size: 10.5px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .arr-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .arr-cell.is-zero {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+        }
+
+        .arr-cell.is-zero .arr-val {
+            color: var(--emerald);
+        }
+
+        .arr-cell.is-deleted {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            border-style: dashed;
+        }
+
+        .arr-cell.is-deleted .arr-val {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .arr-cell.is-conflict {
+            background: var(--red-soft);
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+        }
+
+        .arr-cell.is-conflict .arr-val {
+            color: var(--red);
+        }
+
+        .arr-cell.is-changed {
+            transform: scale(1.08);
+            border-color: var(--orange);
+            background: var(--orange-soft);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+        }
+
+        .arr-cell.is-changed .arr-val {
+            color: var(--orange);
+        }
+
+        /* 右栏：代码 + 解说 + 播放条 */
+        .code-box {
+            background: #0f172a;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 0;
+            font-family: "Consolas", "Menlo", "Monaco", monospace;
+            font-size: 11.8px;
+            line-height: 1.58;
+            overflow-x: auto;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 1px 10px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: background-color 0.16s ease;
+        }
+
+        .code-line.hl-blue {
+            background: rgba(59, 130, 246, 0.26);
+            border-left-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        .code-line.hl-green {
+            background: rgba(16, 185, 129, 0.26);
+            border-left-color: #34d399;
+            color: #ffffff;
+        }
+
+        .code-line.hl-orange {
+            background: rgba(249, 115, 22, 0.26);
+            border-left-color: #fb923c;
+            color: #ffffff;
+        }
+
+        .code-line.hl-red {
+            background: rgba(239, 68, 68, 0.28);
+            border-left-color: #f87171;
+            color: #ffffff;
+        }
+
+        .ln {
+            width: 20px;
+            text-align: right;
+            color: #475569;
+            margin-right: 8px;
+            font-size: 10.5px;
+            user-select: none;
+        }
+
+        .la {
+            width: 14px;
+            font-weight: 800;
+            color: #60a5fa;
+            user-select: none;
+        }
+
+        .kw {
+            color: #93c5fd;
+        }
+
+        .fn {
+            color: #fde047;
+        }
+
+        .cm {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* 大白话解说卡片 */
+        .explain-card {
+            border-radius: 10px;
+            padding: 11px 13px;
+            border: 1px solid #bfdbfe;
+            background: var(--blue-soft);
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #1e293b;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .explain-card.tone-green {
+            background: var(--emerald-soft);
+            border-color: #a7f3d0;
+        }
+
+        .explain-card.tone-orange {
+            background: var(--orange-soft);
+            border-color: #fed7aa;
+        }
+
+        .explain-card.tone-red {
+            background: var(--red-soft);
+            border-color: #fecaca;
+        }
+
+        .explain-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* 底部播放控制条 */
+        .play-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .play-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button.btn-primary {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+        }
+
+        button.btn-primary:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        button.btn-play {
+            background: var(--emerald);
+            color: #fff;
+            border-color: var(--emerald);
+            min-width: 96px;
+            justify-content: center;
+        }
+
+        button.btn-play:hover:not(:disabled) {
+            background: #047857;
+        }
+
+        button.btn-play.playing {
+            background: var(--amber);
+            border-color: var(--amber);
+        }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--muted);
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .speed-wrap input[type="range"] {
+            width: 76px;
+            accent-color: var(--blue);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- 顶部控制栏 -->
+    <header class="topbar">
+        <div class="topbar-row">
+            <div class="brand">
+                <a href="./index.html" class="back-link">← 返回 408 真题可视化</a>
+                <span class="badge-408">2024 408 真题</span>
+                <h1>判定有向图是否存在唯一拓扑序列（int uniquely(MGraph G)）</h1>
+            </div>
+
+            <!-- 模式 A / B 切换 -->
+            <div class="mode-tabs" role="tablist">
+                <button class="mode-tab active" id="tabModeA" data-mode="A">
+                    模式 A：笔记公式清零版（超直白）
+                </button>
+                <button class="mode-tab" id="tabModeB" data-mode="B">
+                    模式 B：inDeg[] 数组 -1 版（O(V²) 满分）
+                </button>
+            </div>
+        </div>
+
+        <div class="subbar">
+            <div class="preset-group">
+                <span class="label-sm">预设图例：</span>
+                <button class="btn btn-preset active" data-preset="unique">1. 唯一拓扑 (含捷径边 · 返回 1)</button>
+                <button class="btn btn-preset" data-preset="diamond">2. 菱形反例 (不唯一 · 返回 0)</button>
+                <button class="btn btn-preset" data-preset="cycle">3. 有环死锁 (无序列 · 返回 0)</button>
+            </div>
+
+            <div class="status-pills">
+                <span class="pill pill-round" id="pillRound">Round 0 / 4</span>
+                <span class="pill pill-zero" id="pillZero">zeroCnt: -</span>
+                <span class="pill pill-result" id="pillResult">判定中...</span>
+                <span class="pill" id="pillStep">1 / 1</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 三栏主体 -->
+    <main class="main-grid">
+        <!-- 左栏：有向图 SVG + 拓扑序列进度条 -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🧭 有向图 G 实时演化</div>
+                <span class="panel-sub">右上角气泡实时显示当前入度</span>
+            </div>
+
+            <div class="graph-wrap">
+                <svg id="graphSvg" viewBox="0 0 380 280"></svg>
+            </div>
+
+            <!-- 拓扑序列进度条 -->
+            <div class="topo-bar">
+                <div class="topo-bar-title">
+                    <span>📌 拓扑序列生成进度</span>
+                    <span id="topoStatusText">等待选出第 1 个顶点</span>
+                </div>
+                <div class="topo-seq" id="topoSeq"></div>
+            </div>
+
+            <div class="legend-row">
+                <span class="legend-item"><span class="dot" style="background:#2563eb"></span>扫列算入度</span>
+                <span class="legend-item"><span class="dot" style="background:#059669"></span>唯一入度 0 选中</span>
+                <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>已删顶点</span>
+                <span class="legend-item"><span class="dot" style="background:#dc2626"></span>已删出边 / 冲突有环</span>
+            </div>
+        </section>
+
+        <!-- 中栏：邻接矩阵 + 状态数组条 -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🧮 邻接矩阵 G.Edge[i][j]</div>
+                <span class="panel-sub">💡 点击非对角线格子可翻转 0/1 自定义图</span>
+            </div>
+
+            <div class="matrix-section">
+                <table class="matrix-table" id="matrixTable"></table>
+
+                <!-- 实时状态数组条 -->
+                <div class="arrays-box" id="arraysBox"></div>
+            </div>
+        </section>
+
+        <!-- 右栏：同步代码 + 大白话解说 + 播放控制 -->
+        <section class="panel col-right">
+            <div class="panel-header">
+                <div class="panel-title">💻 C/C++ 代码同步高亮</div>
+                <span class="panel-sub" id="codeModeLabel">模式 A：每轮现算入度 + 物理清零出边</span>
+            </div>
+
+            <div class="code-box" id="codeBox"></div>
+
+            <div class="explain-card" id="explainCard">
+                <div class="explain-title" id="explainTitle">准备就绪</div>
+                <div id="explainDesc">点击「下一步」或「自动播放」，一步步看懂为什么必须逐轮删点！</div>
+            </div>
+
+            <div class="play-bar">
+                <div class="play-btns">
+                    <button class="btn" id="btnReset">↺ 重置</button>
+                    <button class="btn" id="btnPrev">⬅ 上一步</button>
+                    <button class="btn btn-primary" id="btnNext">下一步 ➡</button>
+                    <button class="btn btn-play" id="btnPlay">▶ 自动播放</button>
+                </div>
+                <div class="speed-wrap">
+                    <span>速度</span>
+                    <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.5" value="1">
+                    <strong id="speedLabel" style="color:#0f172a;min-width:28px;">1.0x</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const LABELS = ['a', 'b', 'c', 'd'];
+        // 菱形排布：0(a)左, 1(b)上, 2(c)下, 3(d)右，最清晰展示菱形反例与捷径边
+        const POS = [
+            {x: 64, y: 140}, // 0: a
+            {x: 190, y: 54}, // 1: b
+            {x: 190, y: 226}, // 2: c
+            {x: 316, y: 140}  // 3: d
+        ];
+        const NODE_R = 24;
+
+        // 3 个预设邻接矩阵
+        const PRESETS = {
+            // 1. 唯一拓扑：0->1, 0->2, 1->2, 2->3
+            unique: [
+                [0, 1, 1, 0],
+                [0, 0, 1, 0],
+                [0, 0, 0, 1],
+                [0, 0, 0, 0]
+            ],
+            // 2. 菱形反例：0->1, 0->2, 1->3, 2->3
+            diamond: [
+                [0, 1, 1, 0],
+                [0, 0, 0, 1],
+                [0, 0, 0, 1],
+                [0, 0, 0, 0]
+            ],
+            // 3. 有环死锁：0->1, 1->2, 2->3, 3->1
+            cycle: [
+                [0, 1, 0, 0],
+                [0, 0, 1, 0],
+                [0, 0, 0, 1],
+                [0, 1, 0, 0]
+            ]
+        };
+
+        // 模式 A 代码：笔记公式清零版
+        const CODE_A = [
+            {n: 1, h: '<span class="kw">int</span> <span class="fn">uniquely</span>(MGraph G) {'},
+            {n: 2, h: '    <span class="kw">int</span> n = G.numVertices, vis[MAXV] = {0};'},
+            {
+                n: 3,
+                h: '    <span class="kw">for</span> (<span class="kw">int</span> round = 0; round &lt; n; round++) {'
+            },
+            {n: 4, h: '        <span class="kw">int</span> zeroCnt = 0, u = -1;'},
+            {n: 5, h: '        <span class="kw">for</span> (<span class="kw">int</span> a = 0; a &lt; n; a++) {'},
+            {n: 6, h: '            <span class="kw">if</span> (vis[a] == 1) <span class="kw">continue</span>;'},
+            {n: 7, h: '            <span class="kw">int</span> inDeg = 0;'},
+            {
+                n: 8,
+                h: '            <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) inDeg += G.Edge[i][a];'
+            },
+            {n: 9, h: '            <span class="kw">if</span> (inDeg == 0) { zeroCnt++; u = a; }'},
+            {n: 10, h: '        }'},
+            {
+                n: 11,
+                h: '        <span class="kw">if</span> (zeroCnt != 1) <span class="kw">return</span> 0; <span class="cm">// 0个有环，&gt;=2个不唯一</span>'
+            },
+            {n: 12, h: '        vis[u] = 1;                  <span class="cm">// 标记 u 已删</span>'},
+            {
+                n: 13,
+                h: '        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) G.Edge[u][i] = 0; <span class="cm">// 物理清零出边</span>'
+            },
+            {n: 14, h: '    }'},
+            {n: 15, h: '    <span class="kw">return</span> 1;'},
+            {n: 16, h: '}'}
+        ];
+
+        // 模式 B 代码：inDeg[] 数组 -1 版（O(V²) 满分）
+        const CODE_B = [
+            {n: 1, h: '<span class="kw">int</span> <span class="fn">uniquely</span>(MGraph G) {'},
+            {n: 2, h: '    <span class="kw">int</span> n = G.numVertices, inDeg[MAXV];'},
+            {
+                n: 3,
+                h: '    <span class="kw">for</span> (<span class="kw">int</span> a = 0; a &lt; n; a++) { <span class="cm">// 1. 按列累加求初始入度</span>'
+            },
+            {n: 4, h: '        inDeg[a] = 0;'},
+            {
+                n: 5,
+                h: '        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) inDeg[a] += G.Edge[i][a];'
+            },
+            {n: 6, h: '    }'},
+            {
+                n: 7,
+                h: '    <span class="kw">for</span> (<span class="kw">int</span> round = 0; round &lt; n; round++) {'
+            },
+            {n: 8, h: '        <span class="kw">int</span> zeroCnt = 0, u = -1;'},
+            {n: 9, h: '        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++)'},
+            {n: 10, h: '            <span class="kw">if</span> (inDeg[i] == 0) { zeroCnt++; u = i; }'},
+            {n: 11, h: '        <span class="kw">if</span> (zeroCnt != 1) <span class="kw">return</span> 0;'},
+            {n: 12, h: '        inDeg[u] = -1;            <span class="cm">// 用 -1 标记已删</span>'},
+            {n: 13, h: '        <span class="kw">for</span> (<span class="kw">int</span> v = 0; v &lt; n; v++)'},
+            {
+                n: 14,
+                h: '            <span class="kw">if</span> (G.Edge[u][v] != 0) inDeg[v]--; <span class="cm">// 邻居入度减 1</span>'
+            },
+            {n: 15, h: '    }'},
+            {n: 16, h: '    <span class="kw">return</span> 1;'},
+            {n: 17, h: '}'}
+        ];
+
+        // 状态
+        let mode = 'A';
+        let baseMatrix = cloneM(PRESETS.unique);
+        let steps = [];
+        let stepIdx = 0;
+        let isPlaying = false;
+        let timer = null;
+
+        // DOM 引用
+        const tabModeA = document.getElementById('tabModeA');
+        const tabModeB = document.getElementById('tabModeB');
+        const pillRound = document.getElementById('pillRound');
+        const pillZero = document.getElementById('pillZero');
+        const pillResult = document.getElementById('pillResult');
+        const pillStep = document.getElementById('pillStep');
+        const graphSvg = document.getElementById('graphSvg');
+        const topoSeq = document.getElementById('topoSeq');
+        const topoStatusText = document.getElementById('topoStatusText');
+        const matrixTable = document.getElementById('matrixTable');
+        const arraysBox = document.getElementById('arraysBox');
+        const codeBox = document.getElementById('codeBox');
+        const codeModeLabel = document.getElementById('codeModeLabel');
+        const explainCard = document.getElementById('explainCard');
+        const explainTitle = document.getElementById('explainTitle');
+        const explainDesc = document.getElementById('explainDesc');
+        const btnReset = document.getElementById('btnReset');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnPlay = document.getElementById('btnPlay');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedLabel = document.getElementById('speedLabel');
+
+        function cloneM(m) {
+            return m.map(r => [...r]);
+        }
+
+        function calcInDegs(m) {
+            return [0, 1, 2, 3].map(col => m[0][col] + m[1][col] + m[2][col] + m[3][col]);
+        }
+
+        // 构建模式 A（笔记公式清零版）确定性微步
+        function buildStepsModeA() {
+            const n = 4;
+            const out = [];
+            const curM = cloneM(baseMatrix);
+            const vis = [0, 0, 0, 0];
+            const clearedSet = new Set(); // 记录 "r,c" 被物理清零的原 1 格子
+            const seq = [];
+            let curInDeg = calcInDegs(curM);
+
+            const push = (s) => out.push({
+                matrix: cloneM(curM),
+                cleared: new Set(clearedSet),
+                vis: [...vis],
+                inDeg: [...curInDeg],
+                seq: [...seq],
+                hlCol: null,
+                hlRow: null,
+                selectedU: null,
+                conflictNodes: [],
+                conflictType: null, // 'multi' | 'cycle'
+                changedIdx: null,
+                finalRes: null,
+                ...s
+            });
+
+            push({
+                round: 0, zeroCnt: '-', line: 2, lineCls: 'hl-blue', tone: 'blue',
+                title: '初始化：vis[0..3] 全清零，准备进入 4 轮删点循环',
+                desc: '模式 A 直接沿用你的笔记公式：每一轮对所有没删掉的顶点，竖着累加邻接矩阵第 a 列现算入度；选中唯一入度 0 的点后，把它的出边整行清零！'
+            });
+
+            for (let round = 1; round <= n; round++) {
+                let zeroCnt = 0;
+                let u = -1;
+                const zeroNodes = [];
+
+                push({
+                    round, zeroCnt: 0, line: 4, lineCls: 'hl-blue', tone: 'blue',
+                    title: `第 ${round} 轮开始：统计当前所有未删顶点的入度`,
+                    desc: `将本轮计数器 zeroCnt 归零。接下来依次检查未删顶点，看看本轮有几个顶点入度为 0（必须恰好只有 1 个才能继续！）。`
+                });
+
+                for (let a = 0; a < n; a++) {
+                    if (vis[a] === 1) continue;
+                    let deg = 0;
+                    for (let i = 0; i < n; i++) deg += curM[i][a];
+                    curInDeg[a] = deg;
+
+                    if (deg === 0) {
+                        zeroCnt++;
+                        u = a;
+                        zeroNodes.push(a);
+                    }
+
+                    push({
+                        round, zeroCnt, line: deg === 0 ? 9 : 8,
+                        lineCls: deg === 0 ? 'hl-green' : 'hl-blue',
+                        tone: deg === 0 ? 'green' : 'blue',
+                        hlCol: a,
+                        title: `竖扫第 ${a} 列：顶点 ${LABELS[a]}(${a}) 入度 = ${deg}${deg === 0 ? '（发现入度 0！）' : ''}`,
+                        desc: deg === 0
+                            ? `累加 G.Edge[i][${a}] 得到 0，说明没有边指向 ${LABELS[a]}！zeroCnt 变为 ${zeroCnt}，暂记 u = ${LABELS[a]}(${a})。`
+                            : `累加 G.Edge[i][${a}] 得到 ${deg}，说明还有 ${deg} 条边指向 ${LABELS[a]}，暂时不能排它。`
+                    });
+                }
+
+                // 判定 zeroCnt != 1
+                if (zeroCnt !== 1) {
+                    const isCycle = zeroCnt === 0;
+                    const remainNodes = [0, 1, 2, 3].filter(x => vis[x] === 0);
+                    push({
+                        round, zeroCnt, line: 11, lineCls: 'hl-red', tone: 'red',
+                        conflictNodes: isCycle ? remainNodes : zeroNodes,
+                        conflictType: isCycle ? 'cycle' : 'multi',
+                        finalRes: 0,
+                        title: isCycle
+                            ? `警报！本轮 zeroCnt = 0（死锁有环）→ 立即 return 0！`
+                            : `冲突！本轮 zeroCnt = ${zeroCnt}（${zeroNodes.map(x => LABELS[x]).join(' 和 ')} 同时入度为 0）→ 立即 return 0！`,
+                        desc: isCycle
+                            ? `剩下的顶点 ${remainNodes.map(x => LABELS[x]).join('、')} 入度全都大于 0，互相指着形成死循环环，根本不存在拓扑序列，直接返回 0！`
+                            : `删掉前面的点后，${zeroNodes.map(x => LABELS[x]).join(' 和 ')} 同时变成入度 0，谁排前面都行，说明拓扑序列不唯一！这就是为什么不能只看初始入度！`
+                    });
+                    return out;
+                }
+
+                // 唯一选中 u
+                vis[u] = 1;
+                seq.push(u);
+                push({
+                    round, zeroCnt: 1, line: 12, lineCls: 'hl-green', tone: 'green',
+                    selectedU: u,
+                    title: `本轮唯一入度 0：选中 ${LABELS[u]}(${u})，标记 vis[${u}] = 1`,
+                    desc: `zeroCnt == 1 过关！把 ${LABELS[u]} 加入拓扑序列并标记为已删除，下一轮就不会再扫描它了。`
+                });
+
+                // 物理清零第 u 行
+                const removedNeighbors = [];
+                for (let i = 0; i < n; i++) {
+                    if (curM[u][i] === 1) {
+                        curM[u][i] = 0;
+                        clearedSet.add(`${u},${i}`);
+                        removedNeighbors.push(LABELS[i]);
+                    }
+                }
+                curInDeg = calcInDegs(curM);
+
+                push({
+                    round, zeroCnt: 1, line: 13, lineCls: 'hl-orange', tone: 'orange',
+                    hlRow: u,
+                    title: `横扫第 ${u} 行：把 ${LABELS[u]} 发出的出边全部物理清零！`,
+                    desc: removedNeighbors.length
+                        ? `将 G.Edge[${u}][i] 全置为 0，等于删掉了 ${LABELS[u]} 指向 ${removedNeighbors.join('、')} 的边！这样下一轮竖扫列时，这些邻居的入度就会自动变小。`
+                        : `${LABELS[u]} 本身没有出边，第 ${u} 行全为 0，本轮清理完毕。`
+                });
+            }
+
+            push({
+                round: 4, zeroCnt: 1, line: 15, lineCls: 'hl-green', tone: 'green',
+                finalRes: 1,
+                title: `🎉 4 轮全部严格唯一！拓扑序列：${seq.map(x => LABELS[x]).join(' → ')}，返回 1！`,
+                desc: `每一轮都恰好只有 1 个入度为 0 的顶点，没有任何分叉也没有环，因此该有向图存在唯一的拓扑序列！`
+            });
+
+            return out;
+        }
+
+        // 构建模式 B（inDeg[] 数组 -1 版，O(V²) 满分）确定性微步
+        function buildStepsModeB() {
+            const n = 4;
+            const out = [];
+            const curM = cloneM(baseMatrix);
+            const inDeg = [null, null, null, null];
+            const deletedNodes = new Set();
+            const seq = [];
+
+            const push = (s) => out.push({
+                matrix: cloneM(curM),
+                cleared: new Set(),
+                vis: [0, 1, 2, 3].map(x => deletedNodes.has(x) ? 1 : 0),
+                inDeg: [...inDeg],
+                seq: [...seq],
+                hlCol: null,
+                hlRow: null,
+                selectedU: null,
+                conflictNodes: [],
+                conflictType: null,
+                changedIdx: null,
+                finalRes: null,
+                ...s
+            });
+
+            push({
+                round: 0, zeroCnt: '-', line: 2, lineCls: 'hl-blue', tone: 'blue',
+                title: '模式 B（O(V²) 满分版）：先算一次初始 inDeg[] 数组',
+                desc: '为了不用每轮重复扫整个矩阵，我们先按列累加一次求出所有顶点的初始入度存进 inDeg[0..3]，后面每轮只需对邻居做 inDeg[v]--！'
+            });
+
+            // 1. 按列求初始入度
+            for (let a = 0; a < n; a++) {
+                let deg = 0;
+                for (let i = 0; i < n; i++) deg += curM[i][a];
+                inDeg[a] = deg;
+                push({
+                    round: 0, zeroCnt: '-', line: 5, lineCls: 'hl-blue', tone: 'blue',
+                    hlCol: a, changedIdx: a,
+                    title: `竖扫第 ${a} 列：算出初始入度 inDeg[${a}] = ${deg}`,
+                    desc: `累加 G.Edge[i][${a}] 得 ${deg}，存入 inDeg[${a}]（顶点 ${LABELS[a]}）。`
+                });
+            }
+
+            // 2. 进行 n 轮拓扑选取
+            for (let round = 1; round <= n; round++) {
+                let zeroCnt = 0;
+                let u = -1;
+                const zeroNodes = [];
+
+                for (let i = 0; i < n; i++) {
+                    if (inDeg[i] === 0) {
+                        zeroCnt++;
+                        u = i;
+                        zeroNodes.push(i);
+                    }
+                }
+
+                push({
+                    round, zeroCnt, line: 10,
+                    lineCls: zeroCnt === 1 ? 'hl-green' : 'hl-red',
+                    tone: zeroCnt === 1 ? 'green' : 'red',
+                    title: `第 ${round} 轮扫描 inDeg[]：发现 ${zeroCnt} 个入度为 0 的顶点`,
+                    desc: zeroCnt === 1
+                        ? `扫描 inDeg[0..3]，只有 ${LABELS[u]}(${u}) 的入度为 0（已删顶点都是 -1，自动跳过），满足唯一性！`
+                        : zeroCnt === 0
+                            ? `扫描 inDeg[0..3]，找不到任何值为 0 的顶点（剩下的全 >= 1）！`
+                            : `扫描 inDeg[0..3]，发现 ${zeroNodes.map(x => LABELS[x]).join(' 和 ')} 的入度同时为 0！`
+                });
+
+                if (zeroCnt !== 1) {
+                    const isCycle = zeroCnt === 0;
+                    const remainNodes = [0, 1, 2, 3].filter(x => !deletedNodes.has(x));
+                    push({
+                        round, zeroCnt, line: 11, lineCls: 'hl-red', tone: 'red',
+                        conflictNodes: isCycle ? remainNodes : zeroNodes,
+                        conflictType: isCycle ? 'cycle' : 'multi',
+                        finalRes: 0,
+                        title: isCycle
+                            ? `zeroCnt = 0（死锁有环）→ 立即 return 0！`
+                            : `zeroCnt = ${zeroCnt}（多选一冲突）→ 立即 return 0！`,
+                        desc: isCycle
+                            ? `剩余顶点 ${remainNodes.map(x => LABELS[x]).join('、')} 互相依赖成环，无法继续拓扑排序，返回 0！`
+                            : `${zeroNodes.map(x => LABELS[x]).join(' 和 ')} 谁排前面都可以，说明拓扑序列不唯一，返回 0！`
+                    });
+                    return out;
+                }
+
+                // 置 inDeg[u] = -1
+                inDeg[u] = -1;
+                deletedNodes.add(u);
+                seq.push(u);
+                push({
+                    round, zeroCnt: 1, line: 12, lineCls: 'hl-green', tone: 'green',
+                    selectedU: u, changedIdx: u,
+                    title: `选中 ${LABELS[u]}(${u})，执行 inDeg[${u}] = -1 标记已删`,
+                    desc: `用 -1 巧妙代替 visited[] 数组！以后每轮只找 inDeg[i] == 0，${LABELS[u]} 就再也不会被重复选中了。`
+                });
+
+                // 横扫第 u 行，更新邻居 inDeg[v]--
+                let updatedAny = false;
+                for (let v = 0; v < n; v++) {
+                    if (curM[u][v] !== 0) {
+                        updatedAny = true;
+                        inDeg[v]--;
+                        push({
+                            round, zeroCnt: 1, line: 14, lineCls: 'hl-orange', tone: 'orange',
+                            hlRow: u, changedIdx: v,
+                            title: `横扫第 ${u} 行：Edge[${u}][${v}] == 1 → 邻居 ${LABELS[v]} 入度减 1（变为 ${inDeg[v]}）`,
+                            desc: `逻辑删除边 ${LABELS[u]} → ${LABELS[v]}，直接让 inDeg[${v}]-- 变成 ${inDeg[v]}，省去了下一轮重新扫矩阵的开销！`
+                        });
+                    }
+                }
+                if (!updatedAny) {
+                    push({
+                        round, zeroCnt: 1, line: 14, lineCls: 'hl-orange', tone: 'orange',
+                        hlRow: u,
+                        title: `横扫第 ${u} 行：${LABELS[u]} 没有出边，无需修改邻居入度`,
+                        desc: `第 ${u} 行全为 0，本轮结束。`
+                    });
+                }
+            }
+
+            push({
+                round: 4, zeroCnt: 1, line: 16, lineCls: 'hl-green', tone: 'green',
+                finalRes: 1,
+                title: `🎉 4 轮全部严格唯一！拓扑序列：${seq.map(x => LABELS[x]).join(' → ')}，返回 1！`,
+                desc: `时间复杂度 O(|V|²)、空间复杂度 O(|V|)，完美拿下 2024 真题 15 分满分！`
+            });
+
+            return out;
+        }
+
+        // 渲染 SVG 有向图
+        function renderGraph(st) {
+            const n = 4;
+            let svg = `
+      <defs>
+        <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+        </marker>
+      </defs>
+    `;
+
+            // 1. 绘制有向边（基于原始 baseMatrix，已删顶点的出边画为红色虚线）
+            for (let u = 0; u < n; u++) {
+                for (let v = 0; v < n; v++) {
+                    if (u === v || baseMatrix[u][v] === 0) continue;
+                    const p1 = POS[u], p2 = POS[v];
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                    const dist = Math.hypot(dx, dy);
+                    const ux = dx / dist, uy = dy / dist;
+                    const hasRev = baseMatrix[v][u] === 1;
+                    const off = hasRev ? 7 : 0;
+                    const nx = -uy * off, ny = ux * off;
+
+                    const x1 = p1.x + ux * (NODE_R + 2) + nx;
+                    const y1 = p1.y + uy * (NODE_R + 2) + ny;
+                    const x2 = p2.x - ux * (NODE_R + 7) + nx;
+                    const y2 = p2.y - uy * (NODE_R + 7) + ny;
+
+                    const isDeletedEdge = st.vis[u] === 1;
+                    const isInEdgeHl = !isDeletedEdge && st.hlCol === v;
+                    const isOutEdgeDelNow = st.hlRow === u;
+
+                    let stroke = '#64748b', sw = 2.4, dash = '', marker = 'url(#arr-gray)', op = 1;
+                    if (isOutEdgeDelNow || isDeletedEdge) {
+                        stroke = '#ef4444';
+                        sw = isOutEdgeDelNow ? 3.2 : 2;
+                        dash = '6,4';
+                        marker = 'url(#arr-red)';
+                        op = isOutEdgeDelNow ? 0.95 : 0.45;
+                    } else if (isInEdgeHl) {
+                        stroke = '#2563eb';
+                        sw = 4.2;
+                        marker = 'url(#arr-blue)';
+                    }
+
+                    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+          stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}"
+          opacity="${op}" marker-end="${marker}" />`;
+                }
+            }
+
+            // 2. 绘制顶点与右上角入度气泡
+            for (let u = 0; u < n; u++) {
+                const p = POS[u];
+                const isDel = st.vis[u] === 1 && st.selectedU !== u;
+                const isSel = st.selectedU === u;
+                const isCol = st.hlCol === u;
+                const isConflict = st.conflictNodes.includes(u);
+
+                if (isSel) {
+                    svg += `<circle cx="${p.x}" cy="${p.y}" r="${NODE_R + 7}" fill="none" stroke="#059669" class="pulse-ring" />`;
+                } else if (isCol) {
+                    svg += `<circle cx="${p.x}" cy="${p.y}" r="${NODE_R + 6}" fill="none" stroke="#2563eb" class="pulse-ring" />`;
+                } else if (isConflict) {
+                    svg += `<circle cx="${p.x}" cy="${p.y}" r="${NODE_R + 7}" fill="none" stroke="#dc2626" class="conflict-blink" />`;
+                }
+
+                let fill = '#ffffff', stroke = '#334155', tc = '#0f172a', dash = '', op = 1;
+                if (isSel) {
+                    fill = '#059669';
+                    stroke = '#047857';
+                    tc = '#ffffff';
+                } else if (isConflict) {
+                    fill = '#fef2f2';
+                    stroke = '#dc2626';
+                    tc = '#991b1b';
+                } else if (isDel) {
+                    fill = '#f1f5f9';
+                    stroke = '#94a3b8';
+                    tc = '#94a3b8';
+                    dash = '4,3';
+                    op = 0.6;
+                } else if (isCol) {
+                    fill = '#eff6ff';
+                    stroke = '#2563eb';
+                    tc = '#1d4ed8';
+                }
+
+                svg += `
+        <g opacity="${op}">
+          <circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" fill="${fill}" stroke="${stroke}" stroke-width="2.6" stroke-dasharray="${dash}" />
+          <text x="${p.x}" y="${p.y - 2}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="16" font-weight="800" fill="${tc}">${LABELS[u]}</text>
+          <text x="${p.x}" y="${p.y + 13}" text-anchor="middle"
+                font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="${isSel ? '#a7f3d0' : '#94a3b8'}">(${u})</text>
+        </g>
+      `;
+
+                // 右上角入度小气泡
+                const degVal = st.inDeg[u];
+                const bx = p.x + 21, by = p.y - 20;
+                let bFill = '#f8fafc', bStroke = '#94a3b8', bText = '#334155',
+                    bLabel = degVal === null ? '?' : String(degVal);
+                if (isDel || degVal === -1) {
+                    bFill = '#e2e8f0';
+                    bStroke = '#94a3b8';
+                    bText = '#64748b';
+                    bLabel = '删';
+                } else if (isConflict) {
+                    bFill = '#dc2626';
+                    bStroke = '#991b1b';
+                    bText = '#ffffff';
+                } else if (degVal === 0) {
+                    bFill = '#059669';
+                    bStroke = '#047857';
+                    bText = '#ffffff';
+                }
+
+                svg += `
+        <circle cx="${bx}" cy="${by}" r="11.5" fill="${bFill}" stroke="${bStroke}" stroke-width="1.6" />
+        <text x="${bx}" y="${by + 0.5}" text-anchor="middle" dominant-baseline="central"
+              font-family="Consolas,monospace" font-size="10.5" font-weight="800" fill="${bText}">${bLabel}</text>
+      `;
+            }
+
+            // 冲突/有环大横幅标注
+            if (st.conflictType === 'multi') {
+                svg += `
+        <rect x="108" y="124" width="164" height="30" rx="15" fill="#dc2626" />
+        <text x="190" y="140" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#ffffff">⚠ 多选一冲突！不唯一</text>
+      `;
+            } else if (st.conflictType === 'cycle') {
+                svg += `
+        <rect x="114" y="124" width="152" height="30" rx="15" fill="#dc2626" />
+        <text x="190" y="140" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#ffffff">⛔ 死锁有环！无解</text>
+      `;
+            }
+
+            graphSvg.innerHTML = svg;
+        }
+
+        // 渲染拓扑序列进度条
+        function renderTopoBar(st) {
+            let html = st.seq.map((u, idx) =>
+                `${idx > 0 ? '<span class="topo-arrow">→</span>' : ''}<span class="topo-chip">${LABELS[u]}(${u})</span>`
+            ).join('');
+
+            if (st.conflictType === 'multi') {
+                const names = st.conflictNodes.map(x => LABELS[x]).join(' / ');
+                html += `${st.seq.length ? '<span class="topo-arrow">→</span>' : ''}<span class="topo-chip err">⚡ ${names} ? (分叉)</span>`;
+                topoStatusText.textContent = '发现多选一分叉，返回 0';
+            } else if (st.conflictType === 'cycle') {
+                html += `${st.seq.length ? '<span class="topo-arrow">→</span>' : ''}<span class="topo-chip err">⛔ 死锁有环</span>`;
+                topoStatusText.textContent = '剩余点成环，返回 0';
+            } else if (st.finalRes === 1) {
+                topoStatusText.textContent = '唯一拓扑序列生成完毕 ✓';
+            } else {
+                topoStatusText.textContent = `已确定 ${st.seq.length} / 4 个顶点`;
+            }
+
+            topoSeq.innerHTML = html || '<span style="font-size:12px;color:#94a3b8;">（尚未选出顶点）</span>';
+        }
+
+        // 渲染邻接矩阵 + 状态数组条
+        function renderMatrixAndArrays(st) {
+            let html = '<thead><tr><th>行出 \\ 列入</th>';
+            for (let c = 0; c < 4; c++) {
+                html += `<th class="${st.hlCol === c ? 'th-col-hl' : ''}">${LABELS[c]}(${c})</th>`;
+            }
+            html += '</tr></thead><tbody>';
+
+            for (let r = 0; r < 4; r++) {
+                html += `<tr><th class="${st.hlRow === r ? 'th-row-hl' : ''}">${LABELS[r]}(${r})</th>`;
+                for (let c = 0; c < 4; c++) {
+                    const val = st.matrix[r][c];
+                    const isCleared = st.cleared.has(`${r},${c}`);
+                    const cls = ['m-cell'];
+                    if (r === c) cls.push('is-diag');
+                    else if (val === 1) cls.push('is-one');
+
+                    if (st.hlCol === c) {
+                        cls.push('col-hl');
+                        if (val === 1) cls.push('focus-col-one');
+                    }
+                    if (st.hlRow === r) {
+                        cls.push('row-hl');
+                        if (val === 1) cls.push('focus-row-one');
+                    }
+                    if (isCleared) cls.push('cleared-cell');
+
+                    const content = isCleared ? '<span class="old-one">1</span>0' : val;
+                    html += `<td class="${cls.join(' ')}" data-r="${r}" data-c="${c}" title="${r === c ? '无自环' : '点击翻转 0/1'}">${content}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody>';
+            matrixTable.innerHTML = html;
+
+            // 渲染状态数组条
+            const renderInDegCells = () => [0, 1, 2, 3].map(i => {
+                const v = st.inDeg[i];
+                const isDel = st.vis[i] === 1 || v === -1;
+                const isConf = st.conflictNodes.includes(i);
+                const cls = ['arr-cell'];
+                if (isConf) cls.push('is-conflict');
+                else if (isDel) cls.push('is-deleted');
+                else if (v === 0) cls.push('is-zero');
+                if (st.changedIdx === i) cls.push('is-changed');
+
+                const txt = (mode === 'B' && v === -1) ? '已删(-1)' : (isDel ? '已删' : (v === null ? '-' : v));
+                return `<div class="${cls.join(' ')}"><div class="arr-idx">${LABELS[i]}[${i}]</div><div class="arr-val">${txt}</div></div>`;
+            }).join('');
+
+            let arrHtml = `
+      <div class="arr-block">
+        <div class="arr-title">
+          <span>inDeg[0..3]（当前各顶点入度）</span>
+          <span>${mode === 'A' ? '每轮竖扫现算' : '初始化后动态 --'}</span>
+        </div>
+        <div class="arr-row">${renderInDegCells()}</div>
+      </div>
+    `;
+
+            if (mode === 'A') {
+                arrHtml += `
+        <div class="arr-block">
+          <div class="arr-title">
+            <span>vis[0..3]（是否已删除标记）</span>
+            <span>0=未删  1=已删</span>
+          </div>
+          <div class="arr-row">
+            ${[0, 1, 2, 3].map(i => `
+              <div class="arr-cell ${st.vis[i] === 1 ? 'is-deleted' : ''}">
+                <div class="arr-idx">${LABELS[i]}[${i}]</div>
+                <div class="arr-val">${st.vis[i] === 1 ? '1 (已删)' : '0'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+            }
+            arraysBox.innerHTML = arrHtml;
+        }
+
+        // 渲染代码与解说
+        function renderCodeAndExplain(st) {
+            const lines = mode === 'A' ? CODE_A : CODE_B;
+            lines.forEach(l => {
+                const el = document.getElementById(`cl-${l.n}`);
+                const ar = document.getElementById(`ca-${l.n}`);
+                if (!el) return;
+                el.classList.remove('hl-blue', 'hl-green', 'hl-orange', 'hl-red');
+                ar.textContent = '';
+                if (l.n === st.line) {
+                    el.classList.add(st.lineCls || 'hl-blue');
+                    ar.textContent = '▶';
+                }
+            });
+
+            explainCard.className = 'explain-card' + (st.tone && st.tone !== 'blue' ? ` tone-${st.tone}` : '');
+            explainTitle.textContent = st.title;
+            explainDesc.textContent = st.desc;
+        }
+
+        // 渲染主入口
+        function render() {
+            const st = steps[stepIdx];
+            if (!st) return;
+
+            pillRound.textContent = `Round ${st.round} / 4`;
+            pillZero.textContent = `zeroCnt: ${st.zeroCnt}`;
+            pillZero.className = 'pill pill-zero' + (st.zeroCnt === 1 ? ' ok' : (st.zeroCnt === 0 || st.zeroCnt >= 2 ? ' err' : ''));
+
+            if (st.finalRes === 1) {
+                pillResult.textContent = '返回 1 · 拓扑唯一 ✓';
+                pillResult.className = 'pill pill-result ok';
+            } else if (st.finalRes === 0) {
+                pillResult.textContent = '返回 0 · 不唯一/有环 ✗';
+                pillResult.className = 'pill pill-result err';
+            } else {
+                pillResult.textContent = '判定中...';
+                pillResult.className = 'pill pill-result';
+            }
+
+            pillStep.textContent = `${stepIdx + 1} / ${steps.length}`;
+            btnPrev.disabled = stepIdx === 0;
+            btnNext.disabled = stepIdx === steps.length - 1;
+
+            renderGraph(st);
+            renderTopoBar(st);
+            renderMatrixAndArrays(st);
+            renderCodeAndExplain(st);
+        }
+
+        function renderCodeShell() {
+            const lines = mode === 'A' ? CODE_A : CODE_B;
+            codeBox.innerHTML = lines.map(l => `
+      <div class="code-line" id="cl-${l.n}">
+        <span class="ln">${l.n}</span>
+        <span class="la" id="ca-${l.n}"></span>
+        <span>${l.h}</span>
+      </div>
+    `).join('');
+            codeModeLabel.textContent = mode === 'A'
+                ? '模式 A：每轮按列现算入度 + 物理清零出边'
+                : '模式 B：inDeg[] 初始计算 + 动态减 1（O(V²) 满分）';
+        }
+
+        function rebuild() {
+            stopPlay();
+            renderCodeShell();
+            steps = mode === 'A' ? buildStepsModeA() : buildStepsModeB();
+            stepIdx = 0;
+            render();
+        }
+
+        // 播放控制
+        function getDelay() {
+            return Math.round(1150 / parseFloat(speedSlider.value));
+        }
+
+        function startPlay() {
+            if (stepIdx >= steps.length - 1) {
+                stepIdx = 0;
+                render();
+            }
+            isPlaying = true;
+            btnPlay.textContent = '⏸ 暂停';
+            btnPlay.classList.add('playing');
+            timer = setInterval(() => {
+                if (stepIdx < steps.length - 1) {
+                    stepIdx++;
+                    render();
+                } else {
+                    stopPlay();
+                }
+            }, getDelay());
+        }
+
+        function stopPlay() {
+            isPlaying = false;
+            clearInterval(timer);
+            timer = null;
+            btnPlay.textContent = '▶ 自动播放';
+            btnPlay.classList.remove('playing');
+        }
+
+        // 事件监听
+        tabModeA.addEventListener('click', () => {
+            if (mode === 'A') return;
+            mode = 'A';
+            tabModeA.classList.add('active');
+            tabModeB.classList.remove('active', 'mode-b');
+            rebuild();
+        });
+
+        tabModeB.addEventListener('click', () => {
+            if (mode === 'B') return;
+            mode = 'B';
+            tabModeB.classList.add('active', 'mode-b');
+            tabModeA.classList.remove('active');
+            rebuild();
+        });
+
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                baseMatrix = cloneM(PRESETS[btn.dataset.preset]);
+                rebuild();
+            });
+        });
+
+        // 点击邻接矩阵翻转 0/1 自定义有向图
+        matrixTable.addEventListener('click', (e) => {
+            const td = e.target.closest('td.m-cell');
+            if (!td) return;
+            const r = Number(td.dataset.r);
+            const c = Number(td.dataset.c);
+            if (r === c) return;
+            baseMatrix[r][c] = baseMatrix[r][c] ? 0 : 1;
+            document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+            rebuild();
+        });
+
+        btnReset.addEventListener('click', () => {
+            stopPlay();
+            stepIdx = 0;
+            render();
+        });
+        btnPrev.addEventListener('click', () => {
+            stopPlay();
+            if (stepIdx > 0) {
+                stepIdx--;
+                render();
+            }
+        });
+        btnNext.addEventListener('click', () => {
+            stopPlay();
+            if (stepIdx < steps.length - 1) {
+                stepIdx++;
+                render();
+            }
+        });
+        btnPlay.addEventListener('click', () => {
+            isPlaying ? stopPlay() : startPlay();
+        });
+
+        speedSlider.addEventListener('input', () => {
+            speedLabel.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+            if (isPlaying) {
+                stopPlay();
+                startPlay();
+            }
+        });
+
+        // 启动
+        rebuild();
+    })();
+</script>
+</body>
+</html>
