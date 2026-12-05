@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>408 邻接矩阵求度交互动画：2021 EL 路径 & 2023 K 顶点</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 12px 16px 20px;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 顶部控制栏 */
+  .topbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .topbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.18s ease;
+  }
+
+  .back-link:hover {
+    color: var(--primary);
+    border-color: #bfdbfe;
+    background: var(--primary-soft);
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #1d4ed8, #0d9488);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* 模式切换 Tab */
+  .mode-tabs {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .mode-tab:hover {
+    color: var(--text);
+  }
+
+  .mode-tab.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .mode-tab.active.mode-2023 {
+    color: var(--orange);
+  }
+
+  /* 控制按钮组 */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-sm {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+
+  button.btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button.btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+  }
+
+  button.btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  button.btn-preset.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  button.btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  button.btn-primary:hover:not(:disabled) {
+    background: #1e40af;
+    border-color: #1e40af;
+  }
+
+  button.btn-play {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+    min-width: 96px;
+    justify-content: center;
+  }
+
+  button.btn-play:hover:not(:disabled) {
+    background: #0f766e;
+  }
+
+  button.btn-play.playing {
+    background: var(--amber);
+    border-color: var(--amber);
+  }
+
+  .speed-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .speed-box input[type="range"] {
+    width: 82px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .progress-pill {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: "Consolas", monospace;
+    white-space: nowrap;
+  }
+
+  /* 主体三栏布局 */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.02fr 1.05fr 1.18fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1120px) {
+    .main-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .col-right {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* 左侧：SVG 图画布 */
+  .graph-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    min-height: 310px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  svg#graphSvg {
+    width: 100%;
+    height: 100%;
+    max-width: 390px;
+    max-height: 330px;
+    display: block;
+  }
+
+  .node-ring {
+    transform-origin: center;
+    animation: breathe 1.3s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.35; stroke-width: 4; }
+    50% { opacity: 0.85; stroke-width: 8; }
+  }
+
+  .edge-flash {
+    animation: edgePulse 0.65s ease-in-out infinite alternate;
+  }
+
+  @keyframes edgePulse {
+    from { stroke-width: 4; opacity: 0.85; }
+    to { stroke-width: 6; opacity: 1; }
+  }
+
+  .pop-bubble {
+    animation: popFloat 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes popFloat {
+    from { opacity: 0; transform: translateY(6px) scale(0.7); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 中间：邻接矩阵表格 */
+  .matrix-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .matrix-table {
+    border-collapse: separate;
+    border-spacing: 5px;
+    user-select: none;
+  }
+
+  .matrix-table th {
+    font-family: "Consolas", monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 6px;
+    text-align: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .matrix-table th.th-col-active {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .matrix-table th.th-row-active {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  .matrix-table th.th-i-active {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .m-cell {
+    width: 54px;
+    height: 46px;
+    text-align: center;
+    vertical-align: middle;
+    font-family: "Consolas", monospace;
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: 9px;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .m-cell.is-one {
+    color: #0f172a;
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  .m-cell.is-diag {
+    background: #f1f5f9;
+    color: #cbd5e1;
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+
+  .m-cell:not(.is-diag):hover {
+    border-color: #64748b;
+    transform: scale(1.04);
+  }
+
+  /* 扫描高亮：列（蓝色）与行（橙色） */
+  .m-cell.col-hl {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+
+  .m-cell.row-hl {
+    background: #fff7ed;
+    border-color: #fdba74;
+  }
+
+  .m-cell.both-hl {
+    background: linear-gradient(135deg, #fff7ed 50%, #eff6ff 50%);
+    border-color: #a855f7;
+  }
+
+  /* 当前扫描焦点单元格 */
+  .m-cell.focus-one-col {
+    background: #16a34a !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25);
+    z-index: 2;
+  }
+
+  .m-cell.focus-one-in {
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28);
+    z-index: 2;
+  }
+
+  .m-cell.focus-one-out {
+    background: #ea580c !important;
+    border-color: #c2410c !important;
+    color: #ffffff !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.28);
+    z-index: 2;
+  }
+
+  .m-cell.focus-zero {
+    background: #e2e8f0 !important;
+    border-color: #64748b !important;
+    color: #64748b !important;
+    transform: scale(1.05);
+    z-index: 2;
+  }
+
+  .matrix-tip {
+    background: var(--teal-soft);
+    border: 1px solid #99f6e4;
+    border-left: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12px;
+    color: #134e4a;
+    line-height: 1.55;
+    width: 100%;
+  }
+
+  .matrix-tip.tip-2023 {
+    background: var(--orange-soft);
+    border-color: #fed7aa;
+    border-left-color: var(--orange);
+    color: #7c2d12;
+  }
+
+  /* 右侧：代码面板 + 变量监视 + 解说 */
+  .code-box {
+    background: #0f172a;
+    color: #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 0;
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 12px;
+    line-height: 1.62;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 1.5px 10px;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    transition: background-color 0.18s ease;
+  }
+
+  .code-line.hl-blue {
+    background: rgba(59, 130, 246, 0.26);
+    border-left-color: #60a5fa;
+    color: #ffffff;
+  }
+
+  .code-line.hl-amber {
+    background: rgba(245, 158, 11, 0.26);
+    border-left-color: #fbbf24;
+    color: #ffffff;
+  }
+
+  .code-line.hl-green {
+    background: rgba(34, 197, 94, 0.24);
+    border-left-color: #4ade80;
+    color: #ffffff;
+  }
+
+  .ln {
+    width: 20px;
+    text-align: right;
+    color: #475569;
+    margin-right: 8px;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .la {
+    width: 14px;
+    color: #60a5fa;
+    font-weight: 800;
+    user-select: none;
+  }
+
+  .kw { color: #93c5fd; }
+  .fn { color: #fde047; }
+  .cm { color: #64748b; font-style: italic; }
+
+  /* 变量监视器 */
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .var-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .var-k {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: "Consolas", monospace;
+    font-weight: 600;
+  }
+
+  .var-v {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    font-family: "Consolas", monospace;
+    margin-top: 1px;
+  }
+
+  /* 判定公式 / 控制台输出条 */
+  .status-bar {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: "Consolas", monospace;
+  }
+
+  .status-bar.ok {
+    background: var(--green-soft);
+    border-color: #86efac;
+    color: #166534;
+  }
+
+  .status-bar.fail {
+    background: var(--red-soft);
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  .console-bar {
+    background: #1e293b;
+    color: #4ade80;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-family: "Consolas", monospace;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 通俗中文解说框 */
+  .explain-box {
+    border-radius: 10px;
+    padding: 10px 12px;
+    border: 1px solid #bfdbfe;
+    background: var(--primary-soft);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #1e293b;
+    transition: all 0.2s ease;
+  }
+
+  .explain-box.tone-green {
+    background: var(--green-soft);
+    border-color: #bbf7d0;
+  }
+
+  .explain-box.tone-amber {
+    background: var(--amber-soft);
+    border-color: #fde68a;
+  }
+
+  .explain-box.tone-red {
+    background: var(--red-soft);
+    border-color: #fecaca;
+  }
+
+  .explain-title {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 3px;
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部控制栏 -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <a href="./index.html" class="back-link">← 返回 408 真题可视化</a>
+        <span class="brand-badge">408 图论核心模板</span>
+        <h1>邻接矩阵按列 / 按行累加求度 · 交互可视化</h1>
+      </div>
+
+      <!-- 模式切换 Tab -->
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" id="tab2021" data-mode="2021">
+          模式 1：2021 真题 · 无向图 EL 路径
+        </button>
+        <button class="mode-tab" id="tab2023" data-mode="2023">
+          模式 2：2023 真题 · 有向图 K 顶点
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <!-- 预设图例按钮 -->
+      <div class="btn-group" id="presetGroup">
+        <span class="label-sm">预设图例：</span>
+        <button class="btn btn-preset active" data-preset="el2">存在 EL (2个奇度点)</button>
+        <button class="btn btn-preset" data-preset="el0">存在 EL (0个奇度点)</button>
+        <button class="btn btn-preset" data-preset="k4">不存在 EL (4个奇度点 K4)</button>
+      </div>
+
+      <!-- 播放控制 + 速度 + 进度 -->
+      <div class="btn-group">
+        <button class="btn" id="btnReset">↺ 重置</button>
+        <button class="btn" id="btnPrev">⬅ 上一步</button>
+        <button class="btn btn-primary" id="btnNext">下一步 ➡</button>
+        <button class="btn btn-play" id="btnPlay">▶ 播放</button>
+        <div class="speed-box">
+          <span>速度</span>
+          <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.5" value="1">
+          <strong id="speedLabel" style="color:#0f172a;min-width:30px;">1.0x</strong>
+        </div>
+        <span class="progress-pill" id="progressPill">1 / 1</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体三栏 -->
+  <main class="main-grid">
+    <!-- 左栏：SVG 图视图 -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="graphTitle">🔵 无向图 G 实时视图</div>
+        <span class="panel-sub" id="graphSub">当前扫描顶点会放大并亮起呼吸光环</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graphSvg" viewBox="0 0 380 310"></svg>
+      </div>
+      <div class="legend-row" id="graphLegend"></div>
+    </section>
+
+    <!-- 中栏：0/1 邻接矩阵 -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🧮 邻接矩阵 G.Edge[i][a]</div>
+        <span class="panel-sub" id="matrixSub">💡 点击非对角线格子可翻转 0/1 自定义图</span>
+      </div>
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrixTable"></table>
+        <div class="matrix-tip" id="matrixTip"></div>
+      </div>
+    </section>
+
+    <!-- 右栏：同步代码 + 变量监视 + 解说 -->
+    <section class="panel col-right">
+      <div class="panel-header">
+        <div class="panel-title">💻 算法代码同步高亮</div>
+        <span class="panel-sub" id="codeSub">int IsExistEL(MGraph G)</span>
+      </div>
+
+      <div class="code-box" id="codeBox"></div>
+
+      <!-- 实时变量监视器 -->
+      <div class="vars-grid" id="varsGrid"></div>
+
+      <!-- 判定公式 / 控制台输出 -->
+      <div id="extraBar"></div>
+
+      <!-- 通俗中文解说框 -->
+      <div class="explain-box" id="explainBox">
+        <div class="explain-title" id="explainTitle">准备就绪</div>
+        <div id="explainDesc">点击「下一步」或「播放」开始演示。</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  // 顶点坐标（4 个顶点呈清爽正方形，方便对角线与外部徽章排布）
+  const NODE_POS = [
+    { x: 105, y: 80,  badgeDx: -48, badgeDy: -34 }, // 0: A / a
+    { x: 275, y: 80,  badgeDx: 48,  badgeDy: -34 }, // 1: B / b
+    { x: 275, y: 230, badgeDx: 48,  badgeDy: 38  }, // 2: C / c
+    { x: 105, y: 230, badgeDx: -48, badgeDy: 38  }  // 3: D / d
+  ];
+  const NODE_R = 23;
+
+  // 2021 无向图预设矩阵
+  const PRESETS_2021 = {
+    el2: [
+      [0, 1, 1, 1],
+      [1, 0, 1, 0],
+      [1, 1, 0, 1],
+      [1, 0, 1, 0]
+    ],
+    el0: [
+      [0, 1, 0, 1],
+      [1, 0, 1, 0],
+      [0, 1, 0, 1],
+      [1, 0, 1, 0]
+    ],
+    k4: [
+      [0, 1, 1, 1],
+      [1, 0, 1, 1],
+      [1, 1, 0, 1],
+      [1, 1, 1, 0]
+    ]
+  };
+
+  // 2023 有向图经典 4 顶点示例（a: 出2入0 ✓, b: 出2入1 ✓, c: 出1入1 ✗, d: 出0入3 ✗）
+  const PRESET_2023 = [
+    [0, 1, 0, 1], // a -> b, d
+    [0, 0, 1, 1], // b -> c, d
+    [0, 0, 0, 1], // c -> d
+    [0, 0, 0, 0]  // d -> (无)
+  ];
+
+  // 代码行定义
+  const CODE_2021 = [
+    { n: 1, h: '<span class="kw">int</span> <span class="fn">IsExistEL</span>(MGraph G) {' },
+    { n: 2, h: '    <span class="kw">int</span> count = 0; <span class="cm">// 统计奇度顶点个数</span>' },
+    { n: 3, h: '    <span class="kw">for</span> (<span class="kw">int</span> a = 0; a &lt; G.numVertices; a++) {' },
+    { n: 4, h: '        <span class="kw">int</span> degree = 0;' },
+    { n: 5, h: '        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; G.numVertices; i++) {' },
+    { n: 6, h: '            degree = degree + G.Edge[i][a]; <span class="cm">// 竖扫第 a 列累加</span>' },
+    { n: 7, h: '        }' },
+    { n: 8, h: '        <span class="kw">if</span> (degree % 2 != 0) count++;' },
+    { n: 9, h: '    }' },
+    { n: 10, h: '    <span class="kw">return</span> (count == 0 || count == 2) ? 1 : 0;' },
+    { n: 11, h: '}' }
+  ];
+
+  const CODE_2023 = [
+    { n: 1, h: '<span class="kw">int</span> <span class="fn">printVertices</span>(MGraph G) {' },
+    { n: 2, h: '    <span class="kw">int</span> kCnt = 0; <span class="cm">// 统计 K 顶点个数</span>' },
+    { n: 3, h: '    <span class="kw">for</span> (<span class="kw">int</span> a = 0; a &lt; G.numVertices; a++) {' },
+    { n: 4, h: '        <span class="kw">int</span> outDeg = 0, inDeg = 0;' },
+    { n: 5, h: '        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; G.numVertices; i++) {' },
+    { n: 6, h: '            outDeg = outDeg + G.Edge[a][i]; <span class="cm">// 行 a：出度</span>' },
+    { n: 7, h: '            inDeg  = inDeg  + G.Edge[i][a]; <span class="cm">// 列 a：入度</span>' },
+    { n: 8, h: '        }' },
+    { n: 9, h: '        <span class="kw">if</span> (outDeg &gt; inDeg) { <span class="fn">printf</span>(<span class="cm">"%c "</span>, G.VerticesList[a]); kCnt++; }' },
+    { n: 10, h: '    }' },
+    { n: 11, h: '    <span class="kw">return</span> kCnt;' },
+    { n: 12, h: '}' }
+  ];
+
+  // 应用状态
+  let mode = '2021';
+  let matrix = cloneMatrix(PRESETS_2021.el2);
+  let steps = [];
+  let stepIdx = 0;
+  let isPlaying = false;
+  let timer = null;
+
+  // DOM 元素
+  const tab2021 = document.getElementById('tab2021');
+  const tab2023 = document.getElementById('tab2023');
+  const presetGroup = document.getElementById('presetGroup');
+  const btnReset = document.getElementById('btnReset');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPlay = document.getElementById('btnPlay');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedLabel = document.getElementById('speedLabel');
+  const progressPill = document.getElementById('progressPill');
+
+  const graphTitle = document.getElementById('graphTitle');
+  const graphSub = document.getElementById('graphSub');
+  const graphSvg = document.getElementById('graphSvg');
+  const graphLegend = document.getElementById('graphLegend');
+  const matrixTable = document.getElementById('matrixTable');
+  const matrixSub = document.getElementById('matrixSub');
+  const matrixTip = document.getElementById('matrixTip');
+  const codeSub = document.getElementById('codeSub');
+  const codeBox = document.getElementById('codeBox');
+  const varsGrid = document.getElementById('varsGrid');
+  const extraBar = document.getElementById('extraBar');
+  const explainBox = document.getElementById('explainBox');
+  const explainTitle = document.getElementById('explainTitle');
+  const explainDesc = document.getElementById('explainDesc');
+
+  function cloneMatrix(m) {
+    return m.map(row => [...row]);
+  }
+
+  function getLabels() {
+    return mode === '2021' ? ['A', 'B', 'C', 'D'] : ['a', 'b', 'c', 'd'];
+  }
+
+  // 生成 2021 模式动画步骤
+  function buildSteps2021() {
+    const labels = getLabels();
+    const n = 4;
+    const out = [];
+    let count = 0;
+    const done = {};
+
+    out.push({
+      line: 2, lineCls: 'hl-blue',
+      a: null, i: null, val: '-', degree: '-', count: 0,
+      done: { ...done },
+      activeEdge: null, popup: null, finalRes: null,
+      tone: 'blue',
+      title: '初始化奇度顶点计数器 count = 0',
+      desc: '准备依次统计顶点 A(0)、B(1)、C(2)、D(3) 的度数。在无向无权图的 0/1 邻接矩阵中，竖着累加第 a 列即可得到顶点 a 的度。'
+    });
+
+    for (let a = 0; a < n; a++) {
+      let degree = 0;
+      out.push({
+        line: 4, lineCls: 'hl-blue',
+        a, i: null, val: '-', degree: 0, count,
+        done: { ...done },
+        activeEdge: null, popup: null, finalRes: null,
+        tone: 'blue',
+        title: `开始计算顶点 ${labels[a]}(${a}) 的度数，degree 归零`,
+        desc: `固定列号 a = ${a}（矩阵第 ${a} 列亮淡蓝色），接下来让行号 i 从 0 扫到 3，累加 G.Edge[i][${a}]。`
+      });
+
+      for (let i = 0; i < n; i++) {
+        const v = matrix[i][a];
+        degree += v;
+        out.push({
+          line: 6, lineCls: v ? 'hl-green' : 'hl-amber',
+          a, i, val: v, degree, count,
+          done: { ...done },
+          activeEdge: v ? [i, a] : null,
+          popup: v ? { from: i, to: a, text: '+1', color: '#16a34a' } : null,
+          finalRes: null,
+          tone: v ? 'green' : 'amber',
+          title: `扫描 G.Edge[${i}][${a}] = ${v} → degree = ${degree}`,
+          desc: v === 1
+            ? `顶点 ${labels[i]}(${i}) 与 ${labels[a]}(${a}) 之间有边（矩阵值为 1），直接累加：degree + 1 = ${degree}！`
+            : `G.Edge[${i}][${a}] = 0（无边），加 0 后 degree 保持 ${degree} 不变。`
+        });
+      }
+
+      const isOdd = degree % 2 !== 0;
+      if (isOdd) count++;
+      done[a] = { deg: degree, isOdd };
+
+      out.push({
+        line: 8, lineCls: isOdd ? 'hl-amber' : 'hl-blue',
+        a, i: null, val: '-', degree, count,
+        done: { ...done },
+        activeEdge: null, popup: null, finalRes: null,
+        tone: isOdd ? 'red' : 'green',
+        title: `顶点 ${labels[a]}(${a}) 度数 = ${degree}（${isOdd ? '奇数度！count++' : '偶数度，count 不变'}）`,
+        desc: isOdd
+          ? `${degree} % 2 != 0 成立，顶点 ${labels[a]} 是奇度顶点，count 更新为 ${count}。`
+          : `${degree} % 2 == 0，顶点 ${labels[a]} 是偶度顶点，count 仍为 ${count}。`
+      });
+    }
+
+    const ok = (count === 0 || count === 2) ? 1 : 0;
+    out.push({
+      line: 10, lineCls: ok ? 'hl-green' : 'hl-amber',
+      a: null, i: null, val: '-', degree: '-', count,
+      done: { ...done },
+      activeEdge: null, popup: null, finalRes: ok,
+      tone: ok ? 'green' : 'red',
+      title: `统计完毕：count = ${count} → 返回 ${ok}（${ok ? '存在 EL 路径 ✓' : '不存在 EL 路径 ✗'}）`,
+      desc: ok
+        ? `奇度顶点个数 count = ${count}，满足 (count == 0 || count == 2)，图 G 存在 EL 路径，返回 1！`
+        : `奇度顶点个数 count = ${count}，不满足 (count == 0 || count == 2)，图 G 不存在 EL 路径，返回 0。`
+    });
+
+    return out;
+  }
+
+  // 生成 2023 模式动画步骤
+  function buildSteps2023() {
+    const labels = getLabels();
+    const n = 4;
+    const out = [];
+    let kCnt = 0;
+    const printed = [];
+    const done = {};
+
+    out.push({
+      line: 2, lineCls: 'hl-blue',
+      a: null, i: null, outVal: '-', inVal: '-', outDeg: '-', inDeg: '-', kCnt: 0,
+      printed: [...printed], done: { ...done },
+      outEdge: null, inEdge: null, popups: [], finalRes: null,
+      tone: 'blue',
+      title: '初始化 K 顶点计数器 kCnt = 0',
+      desc: '在有向图邻接矩阵中：固定行 a 横扫 Edge[a][i] 得【出度】（橙色），固定列 a 竖扫 Edge[i][a] 得【入度】（蓝色）。'
+    });
+
+    for (let a = 0; a < n; a++) {
+      let outDeg = 0, inDeg = 0;
+      out.push({
+        line: 4, lineCls: 'hl-blue',
+        a, i: null, outVal: '-', inVal: '-', outDeg: 0, inDeg: 0, kCnt,
+        printed: [...printed], done: { ...done },
+        outEdge: null, inEdge: null, popups: [], finalRes: null,
+        tone: 'blue',
+        title: `考察顶点 ${labels[a]}(${a})：outDeg = 0, inDeg = 0`,
+        desc: `同时锁定矩阵第 ${a} 行（橙色，出度）与第 ${a} 列（蓝色，入度），用同一个 i 从 0 扫到 3 同步累加！`
+      });
+
+      for (let i = 0; i < n; i++) {
+        const ov = matrix[a][i];
+        const iv = matrix[i][a];
+        outDeg += ov;
+        inDeg += iv;
+        const popups = [];
+        if (ov) popups.push({ from: a, to: i, text: '出+1', color: '#ea580c' });
+        if (iv) popups.push({ from: i, to: a, text: '入+1', color: '#2563eb' });
+
+        out.push({
+          line: 6, lineCls: (ov || iv) ? 'hl-green' : 'hl-amber',
+          a, i, outVal: ov, inVal: iv, outDeg, inDeg, kCnt,
+          printed: [...printed], done: { ...done },
+          outEdge: ov ? [a, i] : null,
+          inEdge: iv ? [i, a] : null,
+          popups, finalRes: null,
+          tone: (ov || iv) ? 'green' : 'amber',
+          title: `i = ${i}：行 Edge[${a}][${i}]=${ov} (出度→${outDeg})，列 Edge[${i}][${a}]=${iv} (入度→${inDeg})`,
+          desc: `横看行 ${a}：${ov ? `${labels[a]}→${labels[i]} 有射出边，outDeg+1` : '无射出边'}；竖看列 ${a}：${iv ? `${labels[i]}→${labels[a]} 有射入边，inDeg+1` : '无射入边'}。`
+        });
+      }
+
+      const isK = outDeg > inDeg;
+      if (isK) {
+        kCnt++;
+        printed.push(labels[a]);
+      }
+      done[a] = { outDeg, inDeg, isK };
+
+      out.push({
+        line: 9, lineCls: isK ? 'hl-green' : 'hl-amber',
+        a, i: null, outVal: '-', inVal: '-', outDeg, inDeg, kCnt,
+        printed: [...printed], done: { ...done },
+        outEdge: null, inEdge: null, popups: [], finalRes: null,
+        tone: isK ? 'green' : 'amber',
+        title: `顶点 ${labels[a]}：出度 ${outDeg} ${isK ? '>' : '≤'} 入度 ${inDeg} → ${isK ? '是 K 顶点 ✓' : '不是 K 顶点'}`,
+        desc: isK
+          ? `满足 outDeg > inDeg，输出顶点 '${labels[a]}' 到控制台，kCnt 更新为 ${kCnt}！`
+          : `不满足 outDeg > inDeg，跳过顶点 '${labels[a]}'，继续检查下一个顶点。`
+      });
+    }
+
+    out.push({
+      line: 11, lineCls: 'hl-green',
+      a: null, i: null, outVal: '-', inVal: '-', outDeg: '-', inDeg: '-', kCnt,
+      printed: [...printed], done: { ...done },
+      outEdge: null, inEdge: null, popups: [], finalRes: kCnt,
+      tone: 'green',
+      title: `扫描完成！共输出 ${kCnt} 个 K 顶点：${printed.length ? printed.join(' ') : '(无)'}`,
+      desc: `只需一个双重循环，利用「行出列入」同步累加，时间复杂度 O(n²)、空间 O(1) 轻松拿下 2023 真题满分！`
+    });
+
+    return out;
+  }
+
+  // 渲染代码骨架
+  function renderCodeShell() {
+    const lines = mode === '2021' ? CODE_2021 : CODE_2023;
+    codeBox.innerHTML = lines.map(l => `
+      <div class="code-line" id="cl-${l.n}">
+        <span class="ln">${l.n}</span>
+        <span class="la" id="ca-${l.n}"></span>
+        <span>${l.h}</span>
+      </div>
+    `).join('');
+  }
+
+  // 渲染 SVG 图
+  function renderGraph(st) {
+    const labels = getLabels();
+    const n = 4;
+    let svg = `
+      <defs>
+        <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+        </marker>
+        <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+        </marker>
+      </defs>
+    `;
+
+    // 1. 绘制边
+    if (mode === '2021') {
+      for (let u = 0; u < n; u++) {
+        for (let v = u + 1; v < n; v++) {
+          if (!matrix[u][v]) continue;
+          const p1 = NODE_POS[u], p2 = NODE_POS[v];
+          const isAct = st.activeEdge &&
+            ((st.activeEdge[0] === u && st.activeEdge[1] === v) ||
+             (st.activeEdge[0] === v && st.activeEdge[1] === u));
+          svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+            stroke="${isAct ? '#16a34a' : '#cbd5e1'}"
+            stroke-width="${isAct ? 5 : 2.6}"
+            class="${isAct ? 'edge-flash' : ''}" />`;
+        }
+      }
+    } else {
+      for (let u = 0; u < n; u++) {
+        for (let v = 0; v < n; v++) {
+          if (u === v || !matrix[u][v]) continue;
+          const p1 = NODE_POS[u], p2 = NODE_POS[v];
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const dist = Math.hypot(dx, dy);
+          const ux = dx / dist, uy = dy / dist;
+          // 若存在反向边则稍微偏移避免重叠
+          const hasRev = matrix[v][u] === 1;
+          const off = hasRev ? 6 : 0;
+          const nx = -uy * off, ny = ux * off;
+
+          const x1 = p1.x + ux * (NODE_R + 2) + nx;
+          const y1 = p1.y + uy * (NODE_R + 2) + ny;
+          const x2 = p2.x - ux * (NODE_R + 7) + nx;
+          const y2 = p2.y - uy * (NODE_R + 7) + ny;
+
+          const isOut = st.outEdge && st.outEdge[0] === u && st.outEdge[1] === v;
+          const isIn = st.inEdge && st.inEdge[0] === u && st.inEdge[1] === v;
+          let color = '#94a3b8', marker = 'url(#arr-gray)', sw = 2.4, cls = '';
+          if (isOut) { color = '#ea580c'; marker = 'url(#arr-orange)'; sw = 4.6; cls = 'edge-flash'; }
+          else if (isIn) { color = '#2563eb'; marker = 'url(#arr-blue)'; sw = 4.6; cls = 'edge-flash'; }
+
+          svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+            stroke="${color}" stroke-width="${sw}" marker-end="${marker}" class="${cls}" />`;
+        }
+      }
+    }
+
+    // 2. 绘制顶点与徽章
+    for (let u = 0; u < n; u++) {
+      const p = NODE_POS[u];
+      const isCurA = st.a === u;
+      const isCurI = st.i === u && st.a !== u;
+      const info = st.done[u];
+
+      // 呼吸光环
+      if (isCurA) {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="${NODE_R + 7}" fill="none" stroke="#2563eb" class="node-ring" />`;
+      }
+
+      let fill = '#ffffff', stroke = '#334155', textCol = '#0f172a';
+      if (isCurA) { fill = '#1d4ed8'; stroke = '#1e3a8a'; textCol = '#ffffff'; }
+      else if (isCurI) { fill = '#fef3c7'; stroke = '#d97706'; textCol = '#92400e'; }
+      else if (info) {
+        if (mode === '2021') {
+          fill = info.isOdd ? '#fef2f2' : '#f0fdf4';
+          stroke = info.isOdd ? '#dc2626' : '#16a34a';
+          textCol = info.isOdd ? '#991b1b' : '#166534';
+        } else {
+          fill = info.isK ? '#f0fdf4' : '#f8fafc';
+          stroke = info.isK ? '#16a34a' : '#94a3b8';
+          textCol = info.isK ? '#166534' : '#475569';
+        }
+      }
+
+      svg += `
+        <circle cx="${p.x}" cy="${p.y}" r="${NODE_R}" fill="${fill}" stroke="${stroke}" stroke-width="2.8" />
+        <text x="${p.x}" y="${p.y + 1}" text-anchor="middle" dominant-baseline="central"
+              font-family="Consolas,monospace" font-size="16" font-weight="800" fill="${textCol}">
+          ${labels[u]}
+        </text>
+        <text x="${p.x}" y="${p.y + 15}" text-anchor="middle"
+              font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="${isCurA ? '#bfdbfe' : '#94a3b8'}">
+          (${u})
+        </text>
+      `;
+
+      // 完成度数的徽章
+      if (info) {
+        const bx = p.x + p.badgeDx;
+        const by = p.y + p.badgeDy;
+        if (mode === '2021') {
+          const txt = `度=${info.deg} (${info.isOdd ? '奇' : '偶'})`;
+          const bg = info.isOdd ? '#fee2e2' : '#dcfce7';
+          const bd = info.isOdd ? '#dc2626' : '#16a34a';
+          const tc = info.isOdd ? '#b91c1c' : '#15803d';
+          svg += `
+            <rect x="${bx - 38}" y="${by - 11}" width="76" height="22" rx="11" fill="${bg}" stroke="${bd}" stroke-width="1.4" />
+            <text x="${bx}" y="${by + 1}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="${tc}">${txt}</text>
+          `;
+        } else {
+          const txt = info.isK ? `出${info.outDeg}入${info.inDeg} K✓` : `出${info.outDeg}入${info.inDeg}`;
+          const bg = info.isK ? '#dcfce7' : '#f1f5f9';
+          const bd = info.isK ? '#16a34a' : '#94a3b8';
+          const tc = info.isK ? '#15803d' : '#475569';
+          svg += `
+            <rect x="${bx - 42}" y="${by - 11}" width="84" height="22" rx="11" fill="${bg}" stroke="${bd}" stroke-width="1.4" />
+            <text x="${bx}" y="${by + 1}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="${tc}">${txt}</text>
+          `;
+        }
+      }
+    }
+
+    // 3. 弹出 "+1" 气泡
+    const pops = mode === '2021' ? (st.popup ? [st.popup] : []) : (st.popups || []);
+    pops.forEach((pop, idx) => {
+      const p1 = NODE_POS[pop.from], p2 = NODE_POS[pop.to];
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2 + (idx === 1 ? 18 : -10);
+      svg += `
+        <g class="pop-bubble">
+          <rect x="${mx - 20}" y="${my - 11}" width="40" height="22" rx="11" fill="${pop.color}" />
+          <text x="${mx}" y="${my + 1}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#ffffff">${pop.text}</text>
+        </g>
+      `;
+    });
+
+    graphSvg.innerHTML = svg;
+  }
+
+  // 渲染邻接矩阵表格
+  function renderMatrix(st) {
+    const labels = getLabels();
+    const n = 4;
+    let html = '<thead><tr><th>i \\ a</th>';
+    for (let c = 0; c < n; c++) {
+      const cls = (st.a === c) ? 'th-col-active' : '';
+      html += `<th class="${cls}">${labels[c]}(${c})</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let r = 0; r < n; r++) {
+      let rowThCls = '';
+      if (mode === '2023' && st.a === r) rowThCls = 'th-row-active';
+      else if (st.i === r) rowThCls = 'th-i-active';
+
+      html += `<tr><th class="${rowThCls}">${labels[r]}(${r})</th>`;
+      for (let c = 0; c < n; c++) {
+        const val = matrix[r][c];
+        const classes = ['m-cell'];
+        if (val === 1) classes.push('is-one');
+        if (r === c) classes.push('is-diag');
+
+        if (mode === '2021') {
+          if (st.a === c) classes.push('col-hl');
+          if (st.a === c && st.i === r) {
+            classes.push(val === 1 ? 'focus-one-col' : 'focus-zero');
+          }
+        } else {
+          const inRow = st.a === r;
+          const inCol = st.a === c;
+          if (inRow && inCol) classes.push('both-hl');
+          else if (inRow) classes.push('row-hl');
+          else if (inCol) classes.push('col-hl');
+
+          if (st.a !== null && st.i !== null) {
+            if (r === st.a && c === st.i) {
+              classes.push(val === 1 ? 'focus-one-out' : 'focus-zero');
+            } else if (r === st.i && c === st.a) {
+              classes.push(val === 1 ? 'focus-one-in' : 'focus-zero');
+            }
+          }
+        }
+
+        html += `<td class="${classes.join(' ')}" data-r="${r}" data-c="${c}" title="${r === c ? '对角线无自环' : '点击翻转 0/1'}">${val}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+    matrixTable.innerHTML = html;
+  }
+
+  // 渲染右侧代码、变量、解说
+  function renderRightPanel(st) {
+    const labels = getLabels();
+    const lines = mode === '2021' ? CODE_2021 : CODE_2023;
+    lines.forEach(l => {
+      const el = document.getElementById(`cl-${l.n}`);
+      const ar = document.getElementById(`ca-${l.n}`);
+      el.classList.remove('hl-blue', 'hl-amber', 'hl-green');
+      ar.textContent = '';
+      if (l.n === st.line) {
+        el.classList.add(st.lineCls || 'hl-blue');
+        ar.textContent = '▶';
+      }
+    });
+
+    if (mode === '2021') {
+      varsGrid.innerHTML = `
+        <div class="var-card"><div class="var-k">列号 a</div><div class="var-v" style="color:#1d4ed8">${st.a !== null ? `${st.a} (${labels[st.a]})` : '-'}</div></div>
+        <div class="var-card"><div class="var-k">行号 i</div><div class="var-v" style="color:#d97706">${st.i !== null ? `${st.i} (${labels[st.i]})` : '-'}</div></div>
+        <div class="var-card"><div class="var-k">G.Edge[i][a]</div><div class="var-v" style="color:${st.val === 1 ? '#16a34a' : '#64748b'}">${st.val}</div></div>
+        <div class="var-card"><div class="var-k">degree (当前度)</div><div class="var-v">${st.degree}</div></div>
+        <div class="var-card"><div class="var-k">count (奇度点数)</div><div class="var-v" style="color:#dc2626">${st.count}</div></div>
+        <div class="var-card"><div class="var-k">返回值</div><div class="var-v" style="color:${st.finalRes === 1 ? '#16a34a' : st.finalRes === 0 ? '#dc2626' : '#94a3b8'}">${st.finalRes !== null ? st.finalRes : '计算中'}</div></div>
+      `;
+      const condOk = st.count === 0 || st.count === 2;
+      const barCls = st.finalRes !== null ? (condOk ? 'status-bar ok' : 'status-bar fail') : 'status-bar';
+      extraBar.innerHTML = `
+        <div class="${barCls}">
+          <span>判定公式：count == 0 || count == 2</span>
+          <strong>${st.count} == 0 || ${st.count} == 2 → ${condOk ? '真 (1)' : '假 (0)'}</strong>
+        </div>
+      `;
+    } else {
+      varsGrid.innerHTML = `
+        <div class="var-card"><div class="var-k">顶点 a</div><div class="var-v" style="color:#1d4ed8">${st.a !== null ? `${st.a} (${labels[st.a]})` : '-'}</div></div>
+        <div class="var-card"><div class="var-k">扫描 i</div><div class="var-v" style="color:#d97706">${st.i !== null ? `${st.i} (${labels[st.i]})` : '-'}</div></div>
+        <div class="var-card"><div class="var-k">Edge[a][i] / [i][a]</div><div class="var-v">${st.outVal} / ${st.inVal}</div></div>
+        <div class="var-card"><div class="var-k">outDeg (行出度)</div><div class="var-v" style="color:#ea580c">${st.outDeg}</div></div>
+        <div class="var-card"><div class="var-k">inDeg (列入度)</div><div class="var-v" style="color:#2563eb">${st.inDeg}</div></div>
+        <div class="var-card"><div class="var-k">kCnt (K 顶点数)</div><div class="var-v" style="color:#16a34a">${st.kCnt}</div></div>
+      `;
+      extraBar.innerHTML = `
+        <div class="console-bar">
+          <span>&gt; 控制台 printf 输出：${st.printed.length ? st.printed.join(' ') : '(等待满足 outDeg &gt; inDeg...)'}</span>
+          <span>kCnt = ${st.kCnt}</span>
+        </div>
+      `;
+    }
+
+    explainBox.className = 'explain-box' + (st.tone && st.tone !== 'blue' ? ` tone-${st.tone}` : '');
+    explainTitle.textContent = st.title;
+    explainDesc.textContent = st.desc;
+  }
+
+  // 主渲染入口
+  function render() {
+    const st = steps[stepIdx];
+    if (!st) return;
+    progressPill.textContent = `${stepIdx + 1} / ${steps.length}`;
+    btnPrev.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx === steps.length - 1;
+    renderGraph(st);
+    renderMatrix(st);
+    renderRightPanel(st);
+  }
+
+  // 重新构建当前模式的步骤与静态文案
+  function rebuild(resetIdx = true) {
+    stopPlay();
+    renderCodeShell();
+    steps = mode === '2021' ? buildSteps2021() : buildSteps2023();
+    if (resetIdx) stepIdx = 0;
+
+    if (mode === '2021') {
+      graphTitle.textContent = '🔵 无向图 G 实时视图（2021 EL 路径）';
+      graphSub.textContent = '当前扫描顶点 a 亮呼吸光环，命中边弹出 +1';
+      codeSub.textContent = 'int IsExistEL(MGraph G)';
+      matrixSub.textContent = '💡 点击非对角线格子可对称翻转 0/1 自定义无向图';
+      matrixTip.className = 'matrix-tip';
+      matrixTip.innerHTML = '<strong>为什么可以直接 <code>degree += G.Edge[i][a]</code>？</strong><br>① 无向图邻接矩阵关于主对角线对称，<strong>竖扫第 a 列 Edge[i][a]</strong> 与横扫第 a 行 Edge[a][i] 完全等价；<br>② 无权图只含 0 和 1，直接累加总和即等于 1 的个数（度数），省去 <code>if</code> 判断！';
+      graphLegend.innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:#1d4ed8"></span>当前顶点 a</span>
+        <span class="legend-item"><span class="dot" style="background:#16a34a"></span>命中边 (+1) / 偶度</span>
+        <span class="legend-item"><span class="dot" style="background:#dc2626"></span>奇度顶点</span>
+      `;
+      presetGroup.style.display = 'flex';
+    } else {
+      graphTitle.textContent = '🟠 有向图 G 实时视图（2023 K 顶点）';
+      graphSub.textContent = '橙色 = 从 a 射出(出度)，蓝色 = 射入 a(入度)';
+      codeSub.textContent = 'int printVertices(MGraph G)';
+      matrixSub.textContent = '💡 点击非对角线格子可翻转 0/1 自定义有向边';
+      matrixTip.className = 'matrix-tip tip-2023';
+      matrixTip.innerHTML = '<strong>408 必背口诀「行出列入」：</strong><br>① <strong>固定行 a（橙色）</strong>横扫 <code>Edge[a][i]</code> = 从 a 射出的边数（出度 outDeg）；<br>② <strong>固定列 a（蓝色）</strong>竖扫 <code>Edge[i][a]</code> = 射向 a 的边数（入度 inDeg）。';
+      graphLegend.innerHTML = `
+        <span class="legend-item"><span class="dot" style="background:#1d4ed8"></span>当前顶点 a</span>
+        <span class="legend-item"><span class="dot" style="background:#ea580c"></span>出边 (行 a, outDeg+1)</span>
+        <span class="legend-item"><span class="dot" style="background:#2563eb"></span>入边 (列 a, inDeg+1)</span>
+        <span class="legend-item"><span class="dot" style="background:#16a34a"></span>K 顶点 (出 &gt; 入)</span>
+      `;
+      presetGroup.style.display = 'none';
+    }
+
+    render();
+  }
+
+  // 播放控制
+  function getInterval() {
+    const sp = parseFloat(speedSlider.value);
+    return Math.round(1050 / sp);
+  }
+
+  function startPlay() {
+    if (stepIdx >= steps.length - 1) {
+      stepIdx = 0;
+      render();
+    }
+    isPlaying = true;
+    btnPlay.textContent = '⏸ 暂停';
+    btnPlay.classList.add('playing');
+    timer = setInterval(() => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, getInterval());
+  }
+
+  function stopPlay() {
+    isPlaying = false;
+    clearInterval(timer);
+    timer = null;
+    btnPlay.textContent = '▶ 播放';
+    btnPlay.classList.remove('playing');
+  }
+
+  // 模式切换
+  tab2021.addEventListener('click', () => {
+    if (mode === '2021') return;
+    mode = '2021';
+    tab2021.classList.add('active');
+    tab2023.classList.remove('active', 'mode-2023');
+    matrix = cloneMatrix(PRESETS_2021.el2);
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.toggle('active', b.dataset.preset === 'el2'));
+    rebuild(true);
+  });
+
+  tab2023.addEventListener('click', () => {
+    if (mode === '2023') return;
+    mode = '2023';
+    tab2023.classList.add('active', 'mode-2023');
+    tab2021.classList.remove('active');
+    matrix = cloneMatrix(PRESET_2023);
+    rebuild(true);
+  });
+
+  // 2021 预设切换
+  document.querySelectorAll('.btn-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      matrix = cloneMatrix(PRESETS_2021[btn.dataset.preset]);
+      rebuild(true);
+    });
+  });
+
+  // 矩阵单元格点击翻转 0/1
+  matrixTable.addEventListener('click', (e) => {
+    const td = e.target.closest('td.m-cell');
+    if (!td) return;
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+    if (r === c) return; // 无自环
+    if (mode === '2021') {
+      const nv = matrix[r][c] ? 0 : 1;
+      matrix[r][c] = nv;
+      matrix[c][r] = nv; // 无向图对称翻转
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    } else {
+      matrix[r][c] = matrix[r][c] ? 0 : 1; // 有向图单向翻转
+    }
+    rebuild(true);
+  });
+
+  // 播放按钮事件
+  btnReset.addEventListener('click', () => { stopPlay(); stepIdx = 0; render(); });
+  btnPrev.addEventListener('click', () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (stepIdx < steps.length - 1) { stepIdx++; render(); } });
+  btnPlay.addEventListener('click', () => { isPlaying ? stopPlay() : startPlay(); });
+
+  speedSlider.addEventListener('input', () => {
+    speedLabel.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+    if (isPlaying) { stopPlay(); startPlay(); }
+  });
+
+  // 支持通过 ?mode=2023 或 #2023 直达对应真题模式
+  const initialMode = new URLSearchParams(window.location.search).get('mode')
+    || window.location.hash.replace(/^#/, '');
+  if (initialMode === '2023') {
+    mode = '2023';
+    tab2023.classList.add('active', 'mode-2023');
+    tab2021.classList.remove('active');
+    matrix = cloneMatrix(PRESET_2023);
+  }
+
+  // 启动
+  rebuild(true);
+})();
+</script>
+</body>
+</html>

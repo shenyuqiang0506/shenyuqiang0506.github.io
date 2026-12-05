@@ -841,9 +841,10 @@
           const approachHtml = item.approach
             ? '<div class="card-approach">' + escapeHtml(item.approach) + '</div>'
             : '';
+          const cardHref = './' + encodeURI(item.file) + (item.query ? '?' + item.query : '');
 
           return (
-            '<a class="viz-card" href="./' + encodeURI(item.file) + '">' +
+            '<a class="viz-card" href="' + escapeHtml(cardHref) + '">' +
               '<div>' +
                 '<div class="card-top">' +
                   '<div class="badge-group">' +

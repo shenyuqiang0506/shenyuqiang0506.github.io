@@ -16,6 +16,7 @@
  *    - tags:       知识点标签数组
  *    - complexity: `{ time: '...', space: '...' }`（可选）
  *    - file:       位于 `408/` 目录下的相对文件名，例如 `'2020_408.html'`
+ *    - query:      可选的 URL 查询参数（不含 `?`），用于多题合一页面直达对应模式，例如 `'mode=2023'`
  */
 window.EXAM_408_VISUALIZATIONS = [
   {
@@ -31,5 +32,35 @@ window.EXAM_408_VISUALIZATIONS = [
     tags: ['单链表', '指针操作', '原地重排'],
     complexity: { time: 'O(n²)', space: 'O(1)' },
     file: '2019_408.html'
+  },
+  {
+    id: '2021-41',
+    year: 2021,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 15,
+    title: '无向连通图 EL 路径判定',
+    approach: '邻接矩阵按列累加求度（与 2023 真题同页切换）',
+    summary: '判断无向连通图是否存在欧拉路径（奇度顶点数为 0 或 2），支持预设图例、点击矩阵翻转 0/1 自定义图与逐行代码同步高亮。',
+    tags: ['邻接矩阵', '无向图', '欧拉路径', '图论模板'],
+    complexity: { time: 'O(n²)', space: 'O(1)' },
+    file: '408_2021_el_2023_k.html',
+    query: 'mode=2021'
+  },
+  {
+    id: '2023-41',
+    year: 2023,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 13,
+    title: '有向图 K 顶点统计与输出',
+    approach: '邻接矩阵「行出列入」同步累加（与 2021 真题同页切换）',
+    summary: '统计并输出有向图中出度大于入度的 K 顶点，动画同步对比行扫出度与列扫入度，支持点击矩阵自定义有向边。',
+    tags: ['邻接矩阵', '有向图', '出度入度', '图论模板'],
+    complexity: { time: 'O(n²)', space: 'O(1)' },
+    file: '408_2021_el_2023_k.html',
+    query: 'mode=2023'
   }
 ];

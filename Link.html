@@ -494,19 +494,20 @@
         <span class="section-desc">独立专区 · 仅收录 408 历年考研统考真题交互可视化</span>
       </div>
       <a
+        id="viz408Card"
         href="408/index.html"
         class="featured-408-card filter-item"
         data-category="408-viz"
-        data-keywords="408 真题 可视化 2019 链表 算法 动画"
+        data-keywords="408 真题 可视化 2019 2021 2023 链表 邻接矩阵 EL 路径 K 顶点 图论 算法 动画"
       >
         <div>
           <div class="featured-badges">
             <span class="featured-pill">408 专属专区</span>
-            <span class="featured-count" id="viz408Badge">已收录 1 道真题 · 2019</span>
+            <span class="featured-count" id="viz408Badge">已收录 3 道真题 · 2019–2023</span>
           </div>
           <div class="featured-title">408 历年真题可视化合集</div>
-          <p class="featured-desc">
-            专注 408 历年真题的分步交互动画与代码状态追踪（当前收录：2019 年第 41 题「单链表首尾交替重排」等，持续更新中）。
+          <p class="featured-desc" id="viz408Desc">
+            专注 408 历年真题的分步交互动画与代码状态追踪（已收录：2023 有向图 K 顶点统计与输出、2021 无向连通图 EL 路径判定、2019 单链表首尾交替重排）。
           </p>
         </div>
         <span class="featured-cta">进入 408 真题可视化 →</span>
@@ -787,15 +788,36 @@
   <script>
     (function () {
       const badgeEl = document.getElementById('viz408Badge');
-      if (badgeEl && Array.isArray(window.EXAM_408_VISUALIZATIONS)) {
-        const list = window.EXAM_408_VISUALIZATIONS;
+      const descEl = document.getElementById('viz408Desc');
+      const card408El = document.getElementById('viz408Card');
+      if (Array.isArray(window.EXAM_408_VISUALIZATIONS)) {
+        const list = window.EXAM_408_VISUALIZATIONS.slice().sort((a, b) =>
+          (Number(b.year) - Number(a.year)) || (Number(a.questionNo) - Number(b.questionNo))
+        );
         const years = [...new Set(list.map(item => item.year).filter(Boolean))].sort((a, b) => a - b);
         const yearText = years.length === 1
           ? String(years[0])
           : years.length > 1
             ? years[0] + '–' + years[years.length - 1]
             : '';
-        badgeEl.textContent = '已收录 ' + list.length + ' 道真题' + (yearText ? ' · ' + yearText : '');
+        if (badgeEl) {
+          badgeEl.textContent = '已收录 ' + list.length + ' 道真题' + (yearText ? ' · ' + yearText : '');
+        }
+        if (descEl && list.length > 0) {
+          const preview = list.slice(0, 4).map(item => item.year + ' ' + item.title).join('、');
+          const suffix = list.length > 4 ? ' 等 ' + list.length + ' 道真题' : '';
+          descEl.textContent = '专注 408 历年真题的分步交互动画与代码状态追踪（已收录：' + preview + suffix + '）。';
+        }
+        if (card408El) {
+          const dynamicKeywords = list.map(item => [
+            item.year,
+            item.subject,
+            item.title,
+            item.approach || '',
+            Array.isArray(item.tags) ? item.tags.join(' ') : ''
+          ].join(' ')).join(' ');
+          card408El.dataset.keywords = (card408El.dataset.keywords || '') + ' ' + dynamicKeywords;
+        }
       }
 
       const filterTabs = document.getElementById('filterTabs');
