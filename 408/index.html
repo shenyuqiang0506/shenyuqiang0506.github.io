@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>408 真题可视化 · 历年考研统考真题分步动画合集</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --indigo: #4f46e5;
+      --radius: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 顶部导航 */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--primary);
+      border-color: #bfdbfe;
+      background: #eff6ff;
+    }
+
+    .nav-pill.secondary {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .purity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* 头部横幅 */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb, #4f46e5, #7c3aed);
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .hero-tag {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      min-width: 96px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* 筛选与检索栏 */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subject-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .subject-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .subject-tab:hover {
+      border-color: #93c5fd;
+      color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .subject-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+
+    .subject-tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 34px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .select-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .select-control {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* 结果信息行 */
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-subtle);
+      padding: 0 4px;
+    }
+
+    .result-bar strong {
+      color: var(--text);
+    }
+
+    /* 真题卡片网格 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .viz-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .viz-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .year-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .subject-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .sub-ds {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .sub-co {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .sub-os {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .sub-cn {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    .type-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .card-approach {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--indigo);
+      background: #eef2ff;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .card-summary {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag-chip {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12.5px;
+    }
+
+    .complexity-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .complexity-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .enter-cta {
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.2s ease;
+    }
+
+    .viz-card:hover .enter-cta {
+      transform: translateX(3px);
+    }
+
+    /* 空状态与错误提示 */
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-subtle);
+    }
+
+    .state-box h3 {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .state-box p {
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .reset-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .reset-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 14px;
+    }
+
+    /* 页脚扩展说明 */
+    .page-footer {
+      margin-top: 8px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .page-footer code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .hero-card {
+        padding: 20px 18px;
+      }
+
+      .hero-title {
+        font-size: 20px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <nav class="top-nav" aria-label="页面导航">
+      <div class="nav-links">
+        <a href="../Link.html" class="nav-pill">← 返回 HTML 收纳</a>
+        <a href="../index.html" class="nav-pill secondary">返回主页</a>
+      </div>
+      <span class="purity-badge">仅收录 408 历年真题交互可视化</span>
+    </nav>
+
+    <header class="hero-card">
+      <div>
+        <div class="hero-title-row">
+          <span class="hero-tag">408 真题可视化</span>
+          <h1 class="hero-title">408 历年真题分步动画专栏</h1>
+        </div>
+        <p class="hero-desc">
+          专注 408 计算机考研统考历年真题的交互式可视化演示（数据结构 / 组成原理 / 操作系统 / 计算机网络），逐行对照代码与状态变化理解解题过程。
+        </p>
+      </div>
+      <div class="hero-stats" aria-label="收录统计">
+        <div class="stat-box">
+          <div class="stat-value" id="statCount">0</div>
+          <div class="stat-label">已收录真题</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statYears">-</div>
+          <div class="stat-label">覆盖年份</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statSubjects">0</div>
+          <div class="stat-label">覆盖科目</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="filter-card" aria-label="筛选与检索">
+      <div class="subject-tabs" id="subjectTabs" role="tablist" aria-label="按科目筛选"></div>
+      <div class="controls-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜索年份、题号、真题名称、解法或知识点..."
+            aria-label="搜索 408 真题可视化"
+          >
+          <button type="button" id="clearSearchBtn" class="clear-btn" title="清空搜索" aria-label="清空搜索">✕</button>
+        </div>
+        <div class="select-group">
+          <select id="yearSelect" class="select-control" aria-label="按年份筛选">
+            <option value="all">全部年份</option>
+          </select>
+          <select id="sortSelect" class="select-control" aria-label="排序方式">
+            <option value="year_desc">年份新 → 旧</option>
+            <option value="year_asc">年份旧 → 新</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="result-bar">
+      <span id="resultSummary">正在加载 408 真题可视化清单...</span>
+      <span>点击卡片即可进入交互动画页面</span>
+    </div>
+
+    <main id="cardContainer" aria-live="polite"></main>
+
+    <footer class="page-footer">
+      <span>扩展方式：将新的真题可视化页面放入 <code>408/</code> 目录，并在 <code>408/manifest.js</code> 中追加配置即可自动展示。</span>
+      <span>408 真题可视化专区</span>
+    </footer>
+  </div>
+
+  <script src="./manifest.js"></script>
+  <script>
+    (function () {
+      const SUBJECTS = ['全部', '数据结构', '组成原理', '操作系统', '计算机网络'];
+      const SUBJECT_CLASS = {
+        '数据结构': 'sub-ds',
+        '组成原理': 'sub-co',
+        '操作系统': 'sub-os',
+        '计算机网络': 'sub-cn'
+      };
+
+      const state = {
+        subject: '全部',
+        year: 'all',
+        sort: 'year_desc',
+        keyword: ''
+      };
+
+      const subjectTabsEl = document.getElementById('subjectTabs');
+      const searchInputEl = document.getElementById('searchInput');
+      const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+      const yearSelectEl = document.getElementById('yearSelect');
+      const sortSelectEl = document.getElementById('sortSelect');
+      const resultSummaryEl = document.getElementById('resultSummary');
+      const cardContainerEl = document.getElementById('cardContainer');
+      const statCountEl = document.getElementById('statCount');
+      const statYearsEl = document.getElementById('statYears');
+      const statSubjectsEl = document.getElementById('statSubjects');
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const rawList = Array.isArray(window.EXAM_408_VISUALIZATIONS)
+        ? window.EXAM_408_VISUALIZATIONS.slice()
+        : null;
+
+      if (!rawList) {
+        resultSummaryEl.textContent = '清单加载失败';
+        cardContainerEl.innerHTML =
+          '<div class="error-banner">未能加载 <code>408/manifest.js</code>，请检查文件是否存在或脚本语法是否正确。</div>';
+        return;
+      }
+
+      function updateStats() {
+        statCountEl.textContent = String(rawList.length);
+        const years = [...new Set(rawList.map(item => Number(item.year)).filter(Boolean))].sort((a, b) => a - b);
+        if (years.length === 0) {
+          statYearsEl.textContent = '-';
+        } else if (years.length === 1) {
+          statYearsEl.textContent = String(years[0]);
+        } else {
+          statYearsEl.textContent = years[0] + '–' + years[years.length - 1];
+        }
+        const subjects = new Set(rawList.map(item => item.subject).filter(Boolean));
+        statSubjectsEl.textContent = String(subjects.size);
+      }
+
+      function initYearOptions() {
+        const years = [...new Set(rawList.map(item => Number(item.year)).filter(Boolean))].sort((a, b) => b - a);
+        const options = ['<option value="all">全部年份</option>'];
+        years.forEach(y => {
+          options.push('<option value="' + y + '">' + y + ' 年</option>');
+        });
+        yearSelectEl.innerHTML = options.join('');
+      }
+
+      function renderSubjectTabs() {
+        const counts = { '全部': rawList.length };
+        rawList.forEach(item => {
+          counts[item.subject] = (counts[item.subject] || 0) + 1;
+        });
+
+        subjectTabsEl.innerHTML = SUBJECTS.map(sub => {
+          const activeClass = state.subject === sub ? ' active' : '';
+          const count = counts[sub] || 0;
+          return (
+            '<button type="button" class="subject-tab' + activeClass + '" data-subject="' + escapeHtml(sub) + '">' +
+              '<span>' + escapeHtml(sub) + '</span>' +
+              '<span class="tab-count">' + count + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function getFilteredList() {
+        const kw = state.keyword.trim().toLowerCase();
+        const list = rawList.filter(item => {
+          if (state.subject !== '全部' && item.subject !== state.subject) return false;
+          if (state.year !== 'all' && String(item.year) !== state.year) return false;
+          if (kw) {
+            const haystack = [
+              item.year,
+              '第' + item.questionNo + '题',
+              item.questionNo,
+              item.subject,
+              item.qType,
+              item.title,
+              item.approach,
+              item.summary,
+              Array.isArray(item.tags) ? item.tags.join(' ') : ''
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          const yearDiff = Number(a.year) - Number(b.year);
+          const noDiff = Number(a.questionNo) - Number(b.questionNo);
+          if (state.sort === 'year_asc') {
+            return yearDiff || noDiff;
+          }
+          return -yearDiff || noDiff;
+        });
+
+        return list;
+      }
+
+      function renderCards() {
+        const filtered = getFilteredList();
+        resultSummaryEl.innerHTML = '当前显示 <strong>' + filtered.length + '</strong> / ' + rawList.length + ' 道 408 真题可视化';
+
+        if (filtered.length === 0) {
+          cardContainerEl.innerHTML =
+            '<div class="state-box">' +
+              '<h3>没有找到匹配的 408 真题可视化</h3>' +
+              '<p>可以尝试切换科目、年份或清空搜索关键词。</p>' +
+              '<button type="button" class="reset-btn" id="resetFiltersBtn">重置全部筛选</button>' +
+            '</div>';
+          const resetBtn = document.getElementById('resetFiltersBtn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', resetFilters);
+          }
+          return;
+        }
+
+        const cardsHtml = filtered.map(item => {
+          const subClass = SUBJECT_CLASS[item.subject] || 'sub-ds';
+          const tagsHtml = (item.tags || []).map(tag => '<span class="tag-chip">' + escapeHtml(tag) + '</span>').join('');
+          const complexityChips = [];
+          if (item.complexity && item.complexity.time) {
+            complexityChips.push('<span class="complexity-chip">时间 ' + escapeHtml(item.complexity.time) + '</span>');
+          }
+          if (item.complexity && item.complexity.space) {
+            complexityChips.push('<span class="complexity-chip">空间 ' + escapeHtml(item.complexity.space) + '</span>');
+          }
+          const approachHtml = item.approach
+            ? '<div class="card-approach">' + escapeHtml(item.approach) + '</div>'
+            : '';
+
+          return (
+            '<a class="viz-card" href="./' + encodeURI(item.file) + '">' +
+              '<div>' +
+                '<div class="card-top">' +
+                  '<div class="badge-group">' +
+                    '<span class="year-badge">' + escapeHtml(item.year) + ' · 第 ' + escapeHtml(item.questionNo) + ' 题</span>' +
+                    '<span class="subject-badge ' + subClass + '">' + escapeHtml(item.subject) + '</span>' +
+                  '</div>' +
+                  '<span class="type-meta">' + escapeHtml(item.qType) + ' · ' + escapeHtml(item.score) + ' 分</span>' +
+                '</div>' +
+                '<div style="margin-top: 14px;">' +
+                  '<h2 class="card-title">' + escapeHtml(item.title) + '</h2>' +
+                  approachHtml +
+                  '<p class="card-summary">' + escapeHtml(item.summary) + '</p>' +
+                  '<div class="tag-list">' + tagsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-footer">' +
+                '<div class="complexity-group">' + complexityChips.join('') + '</div>' +
+                '<span class="enter-cta">进入可视化 →</span>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+
+        cardContainerEl.innerHTML = '<div class="card-grid">' + cardsHtml + '</div>';
+      }
+
+      function resetFilters() {
+        state.subject = '全部';
+        state.year = 'all';
+        state.sort = 'year_desc';
+        state.keyword = '';
+        searchInputEl.value = '';
+        clearSearchBtnEl.classList.remove('visible');
+        yearSelectEl.value = 'all';
+        sortSelectEl.value = 'year_desc';
+        renderSubjectTabs();
+        renderCards();
+      }
+
+      subjectTabsEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.subject-tab');
+        if (!btn) return;
+        state.subject = btn.dataset.subject || '全部';
+        renderSubjectTabs();
+        renderCards();
+      });
+
+      searchInputEl.addEventListener('input', function () {
+        state.keyword = searchInputEl.value;
+        clearSearchBtnEl.classList.toggle('visible', Boolean(state.keyword));
+        renderCards();
+      });
+
+      clearSearchBtnEl.addEventListener('click', function () {
+        state.keyword = '';
+        searchInputEl.value = '';
+        clearSearchBtnEl.classList.remove('visible');
+        searchInputEl.focus();
+        renderCards();
+      });
+
+      yearSelectEl.addEventListener('change', function () {
+        state.year = yearSelectEl.value;
+        renderCards();
+      });
+
+      sortSelectEl.addEventListener('change', function () {
+        state.sort = sortSelectEl.value;
+        renderCards();
+      });
+
+      updateStats();
+      initYearOptions();
+      renderSubjectTabs();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
