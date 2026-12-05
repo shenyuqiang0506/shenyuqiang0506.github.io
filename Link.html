@@ -1,140 +1,859 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Html 收集</title>
-    <style>
-        /* 全局样式重置 */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 作品与学习导航</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --indigo: #4f46e5;
+      --radius: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+    }
 
-        body {
-            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            background-color: #f0f2f5; /* 柔和的灰色背景 */
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-        h1 {
-            color: #333;
-            margin-bottom: 40px;
-            font-weight: 300;
-            letter-spacing: 2px;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .container {
-            display: flex;
-            gap: 20px; /* 按钮之间的间距 */
-            flex-wrap: wrap; /* 小屏幕自动换行 */
-            justify-content: center;
-        }
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
 
-        /* 链接按钮样式 */
-        .link-card {
-            display: block;
-            text-decoration: none;
-            background: white;
-            color: #4a4a4a;
-            padding: 20px 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            font-size: 1.1rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            min-width: 150px;
-            text-align: center;
-            border: 1px solid rgba(0, 0, 0, 0.05);
-        }
+    /* 顶部栏 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
-        /* 鼠标悬停效果 */
-        .link-card:hover {
-            transform: translateY(-5px); /* 向上浮动 */
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            color: #007bff; /* 文字变蓝 */
-        }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
 
-        /* 分别给TCP和相机加一点不同的左侧边框颜色 */
-        .link-card:nth-child(1) {
-            border-left: 5px solid #ff6b6b;
-        }
+    .back-link:hover {
+      color: var(--primary);
+      border-color: #bfdbfe;
+      background: #eff6ff;
+    }
 
-        /* 复古相机 - 红色 */
-        .link-card:nth-child(2) {
-            border-left: 5px solid #4ecdc4;
-        }
+    .page-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        /* TCP - 青色 */
-        .link-card:nth-child(3) {
-            border-left: 5px solid #0b7e74;
-        }
+    .header-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
 
-        /* TCP - 青色 */
-        .link-card:nth-child(4) {
-            border-left: 5px solid #3435c5;
-        }
+    .header-main h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
 
-        /* TCP - 青色 */
-        .link-card:nth-child(5) {
-            border-left: 5px solid #768832;
-        }
+    .header-sub {
+      font-size: 13.5px;
+      color: var(--text-subtle);
+      margin-top: 4px;
+    }
 
-        .link-card:nth-child(6) {
-            border-left: 5px solid rgb(33 19 32 / 0.8);
-        }
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
 
-        .link-card:nth-child(7) {
-            border-left: 5px solid rgb(166 107 70 / 0.8);
-        }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
 
-        .link-card:nth-child(8) {
-            border-left: 5px solid rgb(138 147 15 / 0.8);
-        }
+    .search-input {
+      width: 100%;
+      padding: 9px 32px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s ease;
+    }
 
-        .link-card:nth-child(9) {
-            border-left: 5px solid rgba(147, 15, 141, 0.8);
-        }
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
 
-        .link-card:nth-child(10) {
-            border-left: 5px solid rgb(147 15 15 / 0.8);
-        }
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .link-card:nth-child(11) {
-            border-left: 5px solid rgb(66 159 85 / 0.8);
-        }
+    .clear-btn.visible {
+      display: inline-flex;
+    }
 
-        .link-card:nth-child(12) {
-            border-left: 5px solid rgb(166 107 70 / 0.8);
-        }
-    </style>
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .filter-tab {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .filter-tab:hover {
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 分区 */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-block.hidden {
+      display: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    /* 408 真题可视化重点横幅卡 */
+    .featured-408-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 22px 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 55%, #ffffff 100%);
+      border: 1px solid #bfdbfe;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .featured-408-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #2563eb, #4f46e5);
+    }
+
+    .featured-408-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #60a5fa;
+    }
+
+    .featured-408-card.hidden {
+      display: none;
+    }
+
+    .featured-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .featured-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+    }
+
+    .featured-count {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      color: #4338ca;
+    }
+
+    .featured-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .featured-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    .featured-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .featured-408-card:hover .featured-cta {
+      background: #1d4ed8;
+      transform: translateX(2px);
+    }
+
+    /* 卡片网格 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--text);
+      padding: 18px 18px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent, #2563eb);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+      border-left-color: var(--accent, #2563eb);
+    }
+
+    .link-card.hidden {
+      display: none;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .card-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-ds {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .badge-os {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .badge-cn {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    .badge-exam {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      line-height: 1.55;
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 14px;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .page-header {
+        padding: 18px 16px;
+      }
+
+      .header-main h1 {
+        font-size: 20px;
+      }
+
+      .search-box {
+        max-width: none;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="page-wrap">
+    <div class="top-bar">
+      <a href="index.html" class="back-link">← 返回主页</a>
+    </div>
 
-<h1>我的 HTML 收集</h1>
+    <header class="page-header">
+      <div class="header-main">
+        <div>
+          <h1>HTML 作品与学习导航</h1>
+          <p class="header-sub">按「408 真题可视化」「考研题库」「计算机基础演示」「趣味工具」分类整理</p>
+        </div>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜索页面名称、科目或关键词..."
+            aria-label="搜索导航条目"
+          >
+          <button type="button" id="clearSearchBtn" class="clear-btn" title="清空搜索" aria-label="清空搜索">✕</button>
+        </div>
+      </div>
 
-<div class="container">
-    <a href="复古相机.html" class="link-card">📷 复古相机</a>
-    <a href="TCP.html" class="link-card">🔌 模拟 TCP 连接</a>
-    <a href="TCPCongestionControlSimulator.html" class="link-card"> TCP 拥塞控制模拟</a>
-    <a href="lottery.html" class="link-card"> 🎲Markdown 题目抽奖系统</a>
-    <a href="newyear.html" class="link-card">2026 新年盛典 - 高级质感版</a>
-    <!--    <a href="软件工程导论.html" class="link-card">软件工程导论</a>-->
-    <!--    <a href="软件工程-手机.html" class="link-card">软件工程导论-手机</a>-->
-    <a href="heap.html" class="link-card">大根堆/小根堆的建立</a>
-    <a href="BFS.html" class="link-card">BFS</a>
-    <a href="DFS.html" class="link-card">DFS</a>
-    <a href="zhenti-brush-offline.html" class="link-card">真题数学</a>
-    <a href="./Math/考研数学题库聚合系统.html" class="link-card">880（数一）</a>
-    <a href="大作文交互模板.html" class="link-card">大作文交互模板</a>
-    <a href="408/2019_408.html"class="link-card">2019-408</a>
+      <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="分类筛选">
+        <button type="button" class="filter-tab active" data-category="all">全部</button>
+        <button type="button" class="filter-tab" data-category="408-viz">408 真题可视化</button>
+        <button type="button" class="filter-tab" data-category="exam-bank">考研题库与复习</button>
+        <button type="button" class="filter-tab" data-category="cs-demo">计算机基础演示</button>
+        <button type="button" class="filter-tab" data-category="tools">趣味与工具</button>
+      </div>
+    </header>
 
-</div>
+    <!-- 分区 1：408 真题可视化（纯历年真题动画专区入口） -->
+    <section class="section-block" data-section="408-viz">
+      <div class="section-head">
+        <h2 class="section-title">🎯 408 真题可视化</h2>
+        <span class="section-desc">独立专区 · 仅收录 408 历年考研统考真题交互可视化</span>
+      </div>
+      <a
+        href="408/index.html"
+        class="featured-408-card filter-item"
+        data-category="408-viz"
+        data-keywords="408 真题 可视化 2019 链表 算法 动画"
+      >
+        <div>
+          <div class="featured-badges">
+            <span class="featured-pill">408 专属专区</span>
+            <span class="featured-count" id="viz408Badge">已收录 1 道真题 · 2019</span>
+          </div>
+          <div class="featured-title">408 历年真题可视化合集</div>
+          <p class="featured-desc">
+            专注 408 历年真题的分步交互动画与代码状态追踪（当前收录：2019 年第 41 题「单链表首尾交替重排」等，持续更新中）。
+          </p>
+        </div>
+        <span class="featured-cta">进入 408 真题可视化 →</span>
+      </a>
+    </section>
 
+    <!-- 分区 2：考研题库与复习 -->
+    <section class="section-block" data-section="exam-bank">
+      <div class="section-head">
+        <h2 class="section-title">📚 考研题库与复习</h2>
+        <span class="section-desc">离线真题检索、刷题练习与考前写作模板</span>
+      </div>
+      <div class="card-grid">
+        <a
+          href="408.html"
+          class="link-card filter-item"
+          style="--accent: #2563eb;"
+          data-category="exam-bank"
+          data-keywords="408 题库 真题 2009 2025 智能组卷 数据结构 组成原理 操作系统 计算机网络"
+        >
+          <div class="card-head">
+            <span class="card-title">408 考研真题题库</span>
+            <span class="card-badge badge-exam">408 题库</span>
+          </div>
+          <p class="card-desc">2009–2025 年 408 真题聚合系统，支持按科目/题型/年份筛选与 150 分仿真智能组卷。</p>
+        </a>
+
+        <a
+          href="zhenti-brush-offline.html"
+          class="link-card filter-item"
+          style="--accent: #9333ea;"
+          data-category="exam-bank"
+          data-keywords="数学 真题 离线 刷题 数一 数二 数三 2010 2026"
+        >
+          <div class="card-head">
+            <span class="card-title">考研数学真题刷刷刷</span>
+            <span class="card-badge badge-exam">数学</span>
+          </div>
+          <p class="card-desc">数一 / 数二 / 数三 2010–2026 历年真题离线刷题与章节考点导出。</p>
+        </a>
+
+        <a
+          href="./Math/考研数学题库聚合系统.html"
+          class="link-card filter-item"
+          style="--accent: #dc2626;"
+          data-category="exam-bank"
+          data-keywords="数学 880 数一 高数 线代 概率 组卷"
+        >
+          <div class="card-head">
+            <span class="card-title">考研数学 880 题库（数一）</span>
+            <span class="card-badge badge-exam">880</span>
+          </div>
+          <p class="card-desc">高等数学、线性代数、概率论题目聚合筛选与智能组卷练习。</p>
+        </a>
+
+        <a
+          href="大作文交互模板.html"
+          class="link-card filter-item"
+          style="--accent: #16a34a;"
+          data-category="exam-bank"
+          data-keywords="英语 大作文 交互 模板 写作"
+        >
+          <div class="card-head">
+            <span class="card-title">考研英语大作文交互模板</span>
+            <span class="card-badge badge-exam">英语</span>
+          </div>
+          <p class="card-desc">图画 / 图表大作文段落拼装与功能句交互式记忆练习。</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 分区 3：计算机基础与算法演示 -->
+    <section class="section-block" data-section="cs-demo">
+      <div class="section-head">
+        <h2 class="section-title">💻 计算机基础与算法演示</h2>
+        <span class="section-desc">通用知识点交互动画（与 408 真题可视化独立区分）</span>
+      </div>
+      <div class="card-grid">
+        <a
+          href="heap.html"
+          class="link-card filter-item"
+          style="--accent: #0ea5e9;"
+          data-category="cs-demo"
+          data-keywords="堆 大根堆 小根堆 heap 数据结构"
+        >
+          <div class="card-head">
+            <span class="card-title">大根堆 / 小根堆构建</span>
+            <span class="card-badge badge-ds">数据结构</span>
+          </div>
+          <p class="card-desc">建堆与堆调整步骤动画演示。</p>
+        </a>
+
+        <a
+          href="BFS.html"
+          class="link-card filter-item"
+          style="--accent: #3b82f6;"
+          data-category="cs-demo"
+          data-keywords="BFS 广度优先搜索 图 数据结构"
+        >
+          <div class="card-head">
+            <span class="card-title">广度优先搜索 (BFS)</span>
+            <span class="card-badge badge-ds">数据结构</span>
+          </div>
+          <p class="card-desc">图遍历队列推进与访问状态可视化。</p>
+        </a>
+
+        <a
+          href="DFS.html"
+          class="link-card filter-item"
+          style="--accent: #6366f1;"
+          data-category="cs-demo"
+          data-keywords="DFS 深度优先搜索 图 递归 数据结构"
+        >
+          <div class="card-head">
+            <span class="card-title">深度优先搜索 (DFS)</span>
+            <span class="card-badge badge-ds">数据结构</span>
+          </div>
+          <p class="card-desc">图遍历递归栈与回溯过程可视化教学工具。</p>
+        </a>
+
+        <a
+          href="quicksort.html"
+          class="link-card filter-item"
+          style="--accent: #2563eb;"
+          data-category="cs-demo"
+          data-keywords="快速排序 quicksort 最好情况 比较次数 数据结构"
+        >
+          <div class="card-head">
+            <span class="card-title">快速排序最好情况</span>
+            <span class="card-badge badge-ds">数据结构</span>
+          </div>
+          <p class="card-desc">枢轴划分与比较次数累加动画演示。</p>
+        </a>
+
+        <a
+          href="改进%20KMP%20模式匹配动画.html"
+          class="link-card filter-item"
+          style="--accent: #0284c7;"
+          data-category="cs-demo"
+          data-keywords="KMP nextval 模式匹配 字符串 数据结构"
+        >
+          <div class="card-head">
+            <span class="card-title">改进 KMP 模式匹配动画</span>
+            <span class="card-badge badge-ds">数据结构</span>
+          </div>
+          <p class="card-desc">模式串对齐滑动与 next / nextval 跳转演示。</p>
+        </a>
+
+        <a
+          href="PV.html"
+          class="link-card filter-item"
+          style="--accent: #10b981;"
+          data-category="cs-demo"
+          data-keywords="PV 信号量 同步 互斥 操作系统"
+        >
+          <div class="card-head">
+            <span class="card-title">操作系统同步与互斥 (PV)</span>
+            <span class="card-badge badge-os">操作系统</span>
+          </div>
+          <p class="card-desc">信号量 PV 操作与进程同步互斥可视化演示。</p>
+        </a>
+
+        <a
+          href="EDF%20算法动画演示.html"
+          class="link-card filter-item"
+          style="--accent: #059669;"
+          data-category="cs-demo"
+          data-keywords="EDF 最早截止时间优先 调度算法 CPU 操作系统"
+        >
+          <div class="card-head">
+            <span class="card-title">EDF 调度算法演示（CPU 急诊室）</span>
+            <span class="card-badge badge-os">操作系统</span>
+          </div>
+          <p class="card-desc">实时任务截止时间优先调度动画演示。</p>
+        </a>
+
+        <a
+          href="TCP.html"
+          class="link-card filter-item"
+          style="--accent: #8b5cf6;"
+          data-category="cs-demo"
+          data-keywords="TCP 三次握手 四次挥手 协议 计算机网络"
+        >
+          <div class="card-head">
+            <span class="card-title">TCP 协议交互演示</span>
+            <span class="card-badge badge-cn">计算机网络</span>
+          </div>
+          <p class="card-desc">模拟 TCP 连接建立、数据传输与释放流程。</p>
+        </a>
+
+        <a
+          href="TCPCongestionControlSimulator.html"
+          class="link-card filter-item"
+          style="--accent: #7c3aed;"
+          data-category="cs-demo"
+          data-keywords="TCP 拥塞控制 Reno 慢开始 拥塞避免 计算机网络"
+        >
+          <div class="card-head">
+            <span class="card-title">TCP 拥塞控制模拟 (Reno)</span>
+            <span class="card-badge badge-cn">计算机网络</span>
+          </div>
+          <p class="card-desc">慢开始、拥塞避免与快重传/快恢复窗口变化模拟。</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 分区 4：趣味作品与小工具 -->
+    <section class="section-block" data-section="tools">
+      <div class="section-head">
+        <h2 class="section-title">🎨 趣味作品与小工具</h2>
+        <span class="section-desc">日常实验页面与实用小工具</span>
+      </div>
+      <div class="card-grid">
+        <a
+          href="复古相机.html"
+          class="link-card filter-item"
+          style="--accent: #f43f5e;"
+          data-category="tools"
+          data-keywords="复古相机 拍照 模拟"
+        >
+          <div class="card-head">
+            <span class="card-title">📷 复古相机模拟器</span>
+            <span class="card-badge">趣味</span>
+          </div>
+          <p class="card-desc">复古胶片感相框与即时成像交互体验。</p>
+        </a>
+
+        <a
+          href="lottery.html"
+          class="link-card filter-item"
+          style="--accent: #4f46e5;"
+          data-category="tools"
+          data-keywords="Markdown 抽题 抽奖 智能加权"
+        >
+          <div class="card-head">
+            <span class="card-title">🎲 Markdown 智能抽题系统</span>
+            <span class="card-badge">工具</span>
+          </div>
+          <p class="card-desc">自动降低重复率的智能加权题目抽取工具。</p>
+        </a>
+
+        <a
+          href="newyear.html"
+          class="link-card filter-item"
+          style="--accent: #ca8a04;"
+          data-category="tools"
+          data-keywords="2026 新年 盛典"
+        >
+          <div class="card-head">
+            <span class="card-title">2026 新年盛典</span>
+            <span class="card-badge">展示</span>
+          </div>
+          <p class="card-desc">2026 新年盛典主题交互网页。</p>
+        </a>
+
+        <a
+          href="心率广播.html"
+          class="link-card filter-item"
+          style="--accent: #ef4444;"
+          data-category="tools"
+          data-keywords="蓝牙 心率 心电图 监测"
+        >
+          <div class="card-head">
+            <span class="card-title">蓝牙心率与心电图监测</span>
+            <span class="card-badge">Web Bluetooth</span>
+          </div>
+          <p class="card-desc">通过浏览器蓝牙实时读取心率数据并绘制心电波形。</p>
+        </a>
+      </div>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      未找到匹配的导航条目，请尝试其他关键词或切换分类。
+    </div>
+  </div>
+
+  <script src="./408/manifest.js"></script>
+  <script>
+    (function () {
+      const badgeEl = document.getElementById('viz408Badge');
+      if (badgeEl && Array.isArray(window.EXAM_408_VISUALIZATIONS)) {
+        const list = window.EXAM_408_VISUALIZATIONS;
+        const years = [...new Set(list.map(item => item.year).filter(Boolean))].sort((a, b) => a - b);
+        const yearText = years.length === 1
+          ? String(years[0])
+          : years.length > 1
+            ? years[0] + '–' + years[years.length - 1]
+            : '';
+        badgeEl.textContent = '已收录 ' + list.length + ' 道真题' + (yearText ? ' · ' + yearText : '');
+      }
+
+      const filterTabs = document.getElementById('filterTabs');
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const sections = Array.from(document.querySelectorAll('.section-block'));
+      const items = Array.from(document.querySelectorAll('.filter-item'));
+      const emptyState = document.getElementById('emptyState');
+
+      let activeCategory = 'all';
+      let keyword = '';
+
+      function applyFilters() {
+        const kw = keyword.trim().toLowerCase();
+        let visibleCount = 0;
+
+        items.forEach(item => {
+          const cat = item.dataset.category || '';
+          const matchCategory = activeCategory === 'all' || cat === activeCategory;
+          const text = (item.textContent + ' ' + (item.dataset.keywords || '')).toLowerCase();
+          const matchKeyword = !kw || text.includes(kw);
+          const show = matchCategory && matchKeyword;
+          item.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+
+        sections.forEach(section => {
+          const hasVisible = section.querySelector('.filter-item:not(.hidden)') !== null;
+          section.classList.toggle('hidden', !hasVisible);
+        });
+
+        emptyState.classList.toggle('visible', visibleCount === 0);
+      }
+
+      filterTabs.addEventListener('click', function (e) {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        activeCategory = btn.dataset.category || 'all';
+        filterTabs.querySelectorAll('.filter-tab').forEach(tab => {
+          tab.classList.toggle('active', tab === btn);
+        });
+        applyFilters();
+      });
+
+      searchInput.addEventListener('input', function () {
+        keyword = searchInput.value;
+        clearBtn.classList.toggle('visible', Boolean(keyword));
+        applyFilters();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        keyword = '';
+        searchInput.value = '';
+        clearBtn.classList.remove('visible');
+        searchInput.focus();
+        applyFilters();
+      });
+    })();
+  </script>
 </body>
 </html>
