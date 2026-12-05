@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2019 408 真题可视化：单链表首尾交替重排（空间 O(1) 暴力揪尾法）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  /* 链表舞台与结点动画 */
+  .list-stage {
+    position: relative;
+    height: 310px;
+    min-width: 780px;
+    margin: 0 auto;
+  }
+
+  .list-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .ll-node {
+    position: absolute;
+    top: 136px;
+    left: 0;
+    width: 104px;
+    height: 52px;
+    display: flex;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease,
+                background-color 0.3s ease,
+                box-shadow 0.3s ease;
+    z-index: 4;
+    user-select: none;
+  }
+
+  .ll-node.node-head {
+    background: #312e81;
+    border-color: #1e1b4b;
+    color: #ffffff;
+  }
+
+  .ll-node.node-null {
+    width: 68px;
+    background: #f8fafc;
+    border: 2px dashed #94a3b8;
+    color: #64748b;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", "Monaco", monospace;
+    font-weight: 700;
+    font-size: 0.92rem;
+    box-shadow: none;
+  }
+
+  .ll-node.hl-p {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+  }
+
+  .ll-node.hl-pre {
+    border-color: #d97706;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2);
+  }
+
+  .ll-node.hl-tail {
+    border-color: #c026d3;
+    background: #fdf4ff;
+    box-shadow: 0 8px 22px rgba(192, 38, 211, 0.25), 0 0 0 4px rgba(192, 38, 211, 0.18);
+    z-index: 6;
+  }
+
+  .ll-node.hl-done {
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .node-data {
+    flex: 1.35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .node-head .node-data {
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .node-sub {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #94a3b8;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .node-head .node-sub {
+    color: #c7d2fe;
+  }
+
+  .node-next {
+    flex: 0.85;
+    border-left: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 0 10px 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.64rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .node-head .node-next {
+    background: rgba(255, 255, 255, 0.12);
+    border-left-color: rgba(255, 255, 255, 0.24);
+    color: #e0e7ff;
+  }
+
+  .next-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #475569;
+    margin-bottom: 2px;
+  }
+
+  .node-head .next-dot {
+    background: #e0e7ff;
+  }
+
+  /* 彩色指针标签 */
+  .ptr-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    z-index: 8;
+  }
+
+  .ptr-pill {
+    padding: 2px 11px;
+    border-radius: 999px;
+    font-family: "Consolas", "Monaco", monospace;
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+    white-space: nowrap;
+  }
+
+  .ptr-stem-up {
+    width: 2px;
+    height: 16px;
+    position: relative;
+  }
+
+  .ptr-stem-up::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -5px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 7px solid currentColor;
+  }
+
+  .ptr-stem-down {
+    width: 2px;
+    height: 16px;
+    position: relative;
+  }
+
+  .ptr-stem-down::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: -5px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid currentColor;
+  }
+
+  /* 弧线绘制动画 */
+  .arc-animate {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: drawCurve 0.55s ease forwards;
+  }
+
+  @keyframes drawCurve {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .cut-x {
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* 代码面板 */
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 2px 12px;
+    border-left: 3px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    white-space: pre;
+  }
+
+  .code-line.active-blue {
+    background: rgba(59, 130, 246, 0.24);
+    border-left-color: #60a5fa;
+    color: #ffffff;
+  }
+
+  .code-line.active-amber {
+    background: rgba(245, 158, 11, 0.24);
+    border-left-color: #fbbf24;
+    color: #ffffff;
+  }
+
+  .code-line.active-fuchsia {
+    background: rgba(217, 70, 239, 0.26);
+    border-left-color: #e879f9;
+    color: #ffffff;
+  }
+
+  .code-line.active-red {
+    background: rgba(239, 68, 68, 0.26);
+    border-left-color: #f87171;
+    color: #ffffff;
+  }
+</style>
+</head>
+<body class="p-3 md:p-5 min-h-screen">
+<div class="max-w-7xl mx-auto flex flex-col gap-4">
+
+  <!-- 顶部标题栏 -->
+  <header class="bg-white border border-slate-200 rounded-2xl px-5 py-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide">
+          2019 408 真题
+        </span>
+        <h1 class="text-lg md:text-xl font-extrabold text-slate-900">
+          单链表首尾交替重排（空间 O(1) 暴力揪尾法）
+        </h1>
+      </div>
+      <p class="text-xs md:text-sm text-slate-500 mt-1">
+        核心思路：每轮从 <code class="bg-slate-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-semibold">p</code> 往后找尾结点 <code class="bg-slate-100 text-fuchsia-700 px-1.5 py-0.5 rounded font-mono font-semibold">tail</code>，执行「先断尾 → 牵老下家 → 插入 p 后 → 拉直推进」
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span id="roundBadge" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3.5 py-1.5 rounded-full text-xs md:text-sm font-bold">
+        准备阶段
+      </span>
+      <span id="stepBadge" class="bg-blue-50 text-blue-700 border border-blue-200 px-3.5 py-1.5 rounded-full text-xs md:text-sm font-bold font-mono">
+        第 1 / 1 步
+      </span>
+    </div>
+  </header>
+
+  <!-- 预设用例 + 播放控制栏 -->
+  <section class="bg-white border border-slate-200 rounded-2xl px-5 py-3.5 shadow-sm flex flex-col gap-3">
+    <!-- 预设测试用例 -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-slate-500 mr-1">预设测试用例：</span>
+      <button class="preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-blue-600 text-white border-blue-600" data-preset="odd5">
+        奇数表：1 → 2 → 3 → 4 → 5
+      </button>
+      <button class="preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50" data-preset="even6">
+        偶数表：1 → 2 → 3 → 4 → 5 → 6
+      </button>
+      <button class="preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50" data-preset="short3">
+        最短触发：1 → 2 → 3
+      </button>
+      <button class="preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50" data-preset="edge2">
+        边界不进循环：1 → 2
+      </button>
+    </div>
+
+    <!-- 播放控制与速度滑块 -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnReset" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          ↺ 重置
+        </button>
+        <button id="btnPrev" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+          ⬅ 上一步
+        </button>
+        <button id="btnNext" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+          下一步 ➡
+        </button>
+        <button id="btnPlay" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-w-[116px] transition cursor-pointer">
+          ▶ 自动播放
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs md:text-sm text-slate-600">
+        <span class="font-semibold">播放速度：</span>
+        <input id="speedSlider" type="range" min="1" max="3" step="1" value="2" class="w-24 accent-blue-600 cursor-pointer">
+        <span id="speedText" class="font-bold text-slate-900 w-6 text-center">中</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 中央 SVG + DOM 链表可视化舞台 -->
+  <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <h2 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
+        <span>🔗</span> 单链表指针手术舞台（带头结点 <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono">L</code>）
+      </h2>
+      <div class="flex flex-wrap items-center gap-3.5 text-xs text-slate-600 font-medium">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>p（当前插入位）</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>pre（倒数第二）</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-600"></span>tail（待揪尾结点）</span>
+      </div>
+    </div>
+
+    <div class="w-full overflow-x-auto pb-2">
+      <div id="listStage" class="list-stage">
+        <svg id="listSvg" class="list-svg"></svg>
+        <div id="nodesLayer"></div>
+
+        <!-- p 指针（蓝色，位于结点下方） -->
+        <div id="ptrP" class="ptr-tag" style="opacity: 0;">
+          <div class="ptr-stem-up text-blue-600 bg-blue-600"></div>
+          <div class="ptr-pill bg-blue-600">p</div>
+        </div>
+
+        <!-- pre 指针（琥珀色，位于结点上方） -->
+        <div id="ptrPre" class="ptr-tag" style="opacity: 0;">
+          <div class="ptr-pill bg-amber-500">pre</div>
+          <div class="ptr-stem-down text-amber-500 bg-amber-500"></div>
+        </div>
+
+        <!-- tail 指针（紫红色，位于结点上方或跟随浮起） -->
+        <div id="ptrTail" class="ptr-tag" style="opacity: 0;">
+          <div class="ptr-pill bg-fuchsia-600">tail</div>
+          <div class="ptr-stem-down text-fuchsia-600 bg-fuchsia-600"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 外层循环条件监视器 & 指针状态栏 -->
+    <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <!-- 外层 while 三个子条件 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-xs font-bold text-slate-500 mb-2 flex items-center justify-between">
+          <span>🔍 外层 while 条件监视器（至少还剩 2 个后继才进循环）</span>
+          <span id="condOverall" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">成立</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+          <div id="cond1Box" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border bg-white">
+            <span>p != NULL</span>
+            <span id="cond1Icon" class="font-bold">✔</span>
+          </div>
+          <div id="cond2Box" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border bg-white">
+            <span>p-&gt;next != NULL</span>
+            <span id="cond2Icon" class="font-bold">✔</span>
+          </div>
+          <div id="cond3Box" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border bg-white">
+            <span>p-&gt;next-&gt;next != NULL</span>
+            <span id="cond3Icon" class="font-bold">✔</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 当前三指针指向值 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-xs font-bold text-slate-500 mb-2">📌 实时指针指向</div>
+        <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+          <div class="bg-white border border-blue-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+            <span class="font-bold text-blue-600">p</span>
+            <span id="valP" class="font-bold text-slate-800">-</span>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+            <span class="font-bold text-amber-600">pre</span>
+            <span id="valPre" class="font-bold text-slate-800">-</span>
+          </div>
+          <div class="bg-white border border-fuchsia-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+            <span class="font-bold text-fuchsia-600">tail</span>
+            <span id="valTail" class="font-bold text-slate-800">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部双栏：左侧深色代码面板 + 右侧白话解说卡片 -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- 左侧：严格同步高亮的 C 代码面板 -->
+    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm md:text-base font-bold text-slate-900">💻 C 核心代码同步高亮</h2>
+        <span class="text-xs text-slate-400 font-mono">void ChangeList(NODE *L)</span>
+      </div>
+      <div id="codePanel" class="bg-slate-900 text-slate-200 rounded-xl py-3 font-mono text-xs md:text-[13px] leading-relaxed overflow-x-auto flex-1"></div>
+    </div>
+
+    <!-- 右侧：白话分步解说卡片 -->
+    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col">
+      <h2 class="text-sm md:text-base font-bold text-slate-900 mb-2.5">🗣️ 通俗白话解说</h2>
+      <div id="explainCard" class="rounded-xl border p-4 flex-1 flex flex-col justify-between gap-4 transition-colors duration-200 bg-blue-50 border-blue-200">
+        <div>
+          <span id="explainBadge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-blue-600 text-white mb-2.5">
+            初始化
+          </span>
+          <h3 id="explainTitle" class="text-base md:text-lg font-extrabold text-slate-900 mb-2">
+            准备就绪
+          </h3>
+          <p id="explainBody" class="text-sm text-slate-700 leading-relaxed">
+            点击「下一步」或「自动播放」，逐步观察暴力揪尾法的每一步指针变化。
+          </p>
+        </div>
+
+        <div id="explainWarning" class="bg-white/85 border-l-4 border-blue-600 rounded-lg px-3.5 py-2.5 text-xs md:text-sm text-slate-700 leading-relaxed">
+          💡 <strong>考场口诀：</strong>先断尾防成环（<code class="font-mono font-bold">pre-&gt;next = NULL</code>），再让 tail 牵住老下家（<code class="font-mono font-bold">tail-&gt;next = p-&gt;next</code>），最后 p 牵住 tail（<code class="font-mono font-bold">p-&gt;next = tail</code>）！
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  // 预设测试用例
+  const PRESETS = {
+    odd5: [1, 2, 3, 4, 5],
+    even6: [1, 2, 3, 4, 5, 6],
+    short3: [1, 2, 3],
+    edge2: [1, 2]
+  };
+
+  // 严格对应用户提供的 C 代码
+  const CODE_LINES = [
+    { num: 1,  text: '<span class="text-sky-300">void</span> <span class="text-amber-300">ChangeList</span>(NODE *L) {' },
+    { num: 2,  text: '    NODE *p = L-&gt;next;  <span class="text-slate-400 italic">// p 指向当前待插入尾结点的位置（从 a1 开始）</span>' },
+    { num: 3,  text: '' },
+    { num: 4,  text: '    <span class="text-slate-400 italic">// 只要 p 后面至少还有 2 个结点，就需要把尾结点摘下来插到 p 后面</span>' },
+    { num: 5,  text: '    <span class="text-sky-300">while</span> (p != <span class="text-sky-300">NULL</span> &amp;&amp; p-&gt;next != <span class="text-sky-300">NULL</span> &amp;&amp; p-&gt;next-&gt;next != <span class="text-sky-300">NULL</span>) {' },
+    { num: 6,  text: '        <span class="text-slate-400 italic">// 1. 从 p 出发向后遍历，找到倒数第二个结点 pre</span>' },
+    { num: 7,  text: '        NODE *pre = p;' },
+    { num: 8,  text: '        <span class="text-sky-300">while</span> (pre-&gt;next-&gt;next != <span class="text-sky-300">NULL</span>) {' },
+    { num: 9,  text: '            pre = pre-&gt;next;' },
+    { num: 10, text: '        }' },
+    { num: 11, text: '        NODE *tail = pre-&gt;next; <span class="text-slate-400 italic">// tail 指向当前尾结点</span>' },
+    { num: 12, text: '' },
+    { num: 13, text: '        <span class="text-slate-400 italic">// 2. 摘下尾结点并插到 p 的后面</span>' },
+    { num: 14, text: '        pre-&gt;next = <span class="text-sky-300">NULL</span>;       <span class="text-slate-400 italic">// 必须先断尾，防止链表成环！</span>' },
+    { num: 15, text: '        tail-&gt;next = p-&gt;next;   <span class="text-slate-400 italic">// 尾结点指向 p 原来的后继</span>' },
+    { num: 16, text: '        p-&gt;next = tail;         <span class="text-slate-400 italic">// p 指向尾结点，完成插入</span>' },
+    { num: 17, text: '' },
+    { num: 18, text: '        <span class="text-slate-400 italic">// 3. p 跳过刚插入的 tail，移动到下一个待处理结点</span>' },
+    { num: 19, text: '        p = tail-&gt;next;' },
+    { num: 20, text: '    }' },
+    { num: 21, text: '}' }
+  ];
+
+  // 布局常量
+  const NODE_W = 104;
+  const NULL_W = 68;
+  const GAP = 42;
+  const START_X = 28;
+  const NODE_Y = 136;
+  const FLOAT_DY = -72; // tail 浮起高度
+
+  // 状态
+  let steps = [];
+  let stepIdx = 0;
+  let isPlaying = false;
+  let playTimer = null;
+
+  // DOM 引用
+  const roundBadge = document.getElementById('roundBadge');
+  const stepBadge = document.getElementById('stepBadge');
+  const listStage = document.getElementById('listStage');
+  const listSvg = document.getElementById('listSvg');
+  const nodesLayer = document.getElementById('nodesLayer');
+  const ptrP = document.getElementById('ptrP');
+  const ptrPre = document.getElementById('ptrPre');
+  const ptrTail = document.getElementById('ptrTail');
+  const codePanel = document.getElementById('codePanel');
+
+  const condOverall = document.getElementById('condOverall');
+  const cond1Box = document.getElementById('cond1Box');
+  const cond2Box = document.getElementById('cond2Box');
+  const cond3Box = document.getElementById('cond3Box');
+  const cond1Icon = document.getElementById('cond1Icon');
+  const cond2Icon = document.getElementById('cond2Icon');
+  const cond3Icon = document.getElementById('cond3Icon');
+
+  const valP = document.getElementById('valP');
+  const valPre = document.getElementById('valPre');
+  const valTail = document.getElementById('valTail');
+
+  const explainCard = document.getElementById('explainCard');
+  const explainBadge = document.getElementById('explainBadge');
+  const explainTitle = document.getElementById('explainTitle');
+  const explainBody = document.getElementById('explainBody');
+  const explainWarning = document.getElementById('explainWarning');
+
+  const btnReset = document.getElementById('btnReset');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPlay = document.getElementById('btnPlay');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedText = document.getElementById('speedText');
+
+  // 初始化代码面板
+  function renderCodeShell() {
+    codePanel.innerHTML = CODE_LINES.map(line => {
+      if (line.text === '') {
+        return `<div class="h-2"></div>`;
+      }
+      return `
+        <div class="code-line" id="cl-${line.num}">
+          <span class="w-6 text-right text-slate-500 mr-2.5 select-none text-[11px]">${line.num}</span>
+          <span class="w-4 font-bold select-none" id="ca-${line.num}"></span>
+          <span>${line.text}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 辅助：计算当前线性表上外层 while 三个条件
+  function evalOuterCond(list, pIdx) {
+    const pNode = list[pIdx];
+    const c1 = !!(pNode && pNode.type === 'data');
+    const c2 = !!(c1 && list[pIdx + 1] && list[pIdx + 1].type === 'data');
+    const c3 = !!(c2 && list[pIdx + 2] && list[pIdx + 2].type === 'data');
+    return { c1, c2, c3, all: c1 && c2 && c3 };
+  }
+
+  function nodeName(node) {
+    if (!node) return 'NULL';
+    if (node.type === 'head') return 'L(头结点)';
+    if (node.type === 'null') return 'NULL';
+    return `结点(${node.data})`;
+  }
+
+  // 生成全部微步快照
+  function buildSteps(arr) {
+    const out = [];
+    let list = [
+      { id: 'head', type: 'head', data: 'L' },
+      ...arr.map((v, i) => ({ id: 'n' + i, type: 'data', data: v })),
+      { id: 'null', type: 'null', data: 'NULL' }
+    ];
+
+    const snapNodes = (nodes, hlMap = {}, floatId = null) =>
+      nodes.map(n => ({
+        ...n,
+        hl: hlMap[n.id] || null,
+        floating: n.id === floatId
+      }));
+
+    let pIdx = 1; // L->next
+    let round = 0;
+
+    // Step 0: NODE *p = L->next;
+    out.push({
+      nodes: snapNodes(list, { [list[pIdx].id]: 'p' }),
+      pId: list[pIdx].id,
+      preId: null,
+      tailId: null,
+      surgery: null,
+      cond: evalOuterCond(list, pIdx),
+      roundText: '准备阶段',
+      activeLine: 2,
+      lineStyle: 'active-blue',
+      tone: 'blue',
+      badge: '初始化',
+      title: `p 指向首数据结点 ${nodeName(list[pIdx])}`,
+      body: `跳过带头结点 L，让工作指针 p 指向第一个数据结点 ${nodeName(list[pIdx])}，准备从这里开始逐轮把尾结点揪过来插在 p 后面。`,
+      tip: '💡 本算法只定义了 p、pre、tail 三个指针变量，完全满足题目「空间复杂度 O(1)」的硬性要求！'
+    });
+
+    while (true) {
+      const cond = evalOuterCond(list, pIdx);
+      const pNode = list[pIdx];
+
+      // 外层 while 判断
+      if (!cond.all) {
+        const finalSeq = list.filter(n => n.type === 'data').map(n => n.data).join(' → ');
+        out.push({
+          nodes: snapNodes(list, Object.fromEntries(list.filter(n => n.type === 'data').map(n => [n.id, 'done']))),
+          pId: pNode.id,
+          preId: null,
+          tailId: null,
+          surgery: null,
+          cond,
+          roundText: round === 0 ? '直接结束' : `共完成 ${round} 轮`,
+          activeLine: 5,
+          lineStyle: 'active-red',
+          tone: 'green',
+          badge: '🎉 循环结束',
+          title: `外层 while 条件不成立，重排完成！`,
+          body: `此时 p 指向 ${nodeName(pNode)}，它后面不足 2 个结点（p->next->next == NULL），说明已经没有需要揪到前面来的尾结点了。最终链表：${finalSeq}。`,
+          tip: '💡 这正是为什么必须写 3 个条件（p != NULL && p->next != NULL && p->next->next != NULL）——只剩 0 个或 1 个后继时就该停手！'
+        });
+        break;
+      }
+
+      round++;
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'p' }),
+        pId: pNode.id,
+        preId: null,
+        tailId: null,
+        surgery: null,
+        cond,
+        roundText: `第 ${round} 轮揪尾`,
+        activeLine: 5,
+        lineStyle: 'active-blue',
+        tone: 'blue',
+        badge: `第 ${round} 轮 · 条件检查`,
+        title: `外层 while 三个条件全为真，进入第 ${round} 轮！`,
+        body: `当前 p 指向 ${nodeName(pNode)}，后面还有 ${nodeName(list[pIdx + 1])} 和 ${nodeName(list[pIdx + 2])}（至少 2 个结点），需要把当前尾结点揪下来插到 p 后面。`,
+        tip: '💡 观察上方「外层 while 条件监视器」：三个条件全亮绿勾才会进入循环。'
+      });
+
+      // NODE *pre = p;
+      let preIdx = pIdx;
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'pre' }),
+        pId: pNode.id,
+        preId: list[preIdx].id,
+        tailId: null,
+        surgery: null,
+        cond,
+        roundText: `第 ${round} 轮揪尾`,
+        activeLine: 7,
+        lineStyle: 'active-amber',
+        tone: 'amber',
+        badge: '步骤 1：找倒数第二',
+        title: `初始化 pre = p，准备向后寻找倒数第二个结点`,
+        body: `让琥珀色指针 pre 从 p（${nodeName(pNode)}）出发，一路往后走，直到 pre 停在倒数第二个结点上。`,
+        tip: '💡 为什么找倒数第二个结点 pre 而不是直接找尾结点？因为单链表没法回头，必须靠 pre 把尾巴断开（pre->next = NULL）！'
+      });
+
+      // while (pre->next->next != NULL)
+      while (list[preIdx + 2] && list[preIdx + 2].type === 'data') {
+        out.push({
+          nodes: snapNodes(list, { [pNode.id]: 'p', [list[preIdx].id]: 'pre' }),
+          pId: pNode.id,
+          preId: list[preIdx].id,
+          tailId: null,
+          surgery: null,
+          cond,
+          roundText: `第 ${round} 轮揪尾`,
+          activeLine: 8,
+          lineStyle: 'active-amber',
+          tone: 'amber',
+          badge: '内层循环扫描',
+          title: `pre->next->next 不为空，pre 继续往后走`,
+          body: `当前 pre 在 ${nodeName(list[preIdx])}，它后面至少还有两个结点（${nodeName(list[preIdx + 1])}、${nodeName(list[preIdx + 2])}），还不是倒数第二个结点。`,
+          tip: '💡 每轮找尾巴都要扫一遍剩余链表，这就是暴力解时间复杂度为 O(n²) 的原因。'
+        });
+
+        preIdx++;
+        out.push({
+          nodes: snapNodes(list, { [pNode.id]: 'p', [list[preIdx].id]: 'pre' }),
+          pId: pNode.id,
+          preId: list[preIdx].id,
+          tailId: null,
+          surgery: null,
+          cond,
+          roundText: `第 ${round} 轮揪尾`,
+          activeLine: 9,
+          lineStyle: 'active-amber',
+          tone: 'amber',
+          badge: 'pre 后移一步',
+          title: `执行 pre = pre->next，来到 ${nodeName(list[preIdx])}`,
+          body: `pre 向前迈进一步，来到 ${nodeName(list[preIdx])}，继续检查它是不是倒数第二个结点。`,
+          tip: '💡 只要 pre->next->next == NULL，pre 就精准停在倒数第二个结点！'
+        });
+      }
+
+      // 定位 tail = pre->next
+      const tailIdx = preIdx + 1;
+      const preNode = list[preIdx];
+      const tailNode = list[tailIdx];
+      const pNextNode = list[pIdx + 1];
+
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'p', [preNode.id]: 'pre', [tailNode.id]: 'tail' }),
+        pId: pNode.id,
+        preId: preNode.id,
+        tailId: tailNode.id,
+        surgery: null,
+        cond,
+        roundText: `第 ${round} 轮揪尾`,
+        activeLine: 11,
+        lineStyle: 'active-fuchsia',
+        tone: 'fuchsia',
+        badge: '锁定尾结点',
+        title: `pre 停在倒数第二 ${nodeName(preNode)}，锁定 tail = ${nodeName(tailNode)}`,
+        body: `内层循环结束！现在 pre 指向倒数第二个结点 ${nodeName(preNode)}，tail 指向真正的尾结点 ${nodeName(tailNode)}。接下来开始最核心的「3 行指针手术」！`,
+        tip: '🔥 紧盯下面 3 步：断尾 → tail 牵老下家 → p 牵 tail，顺序绝对不能乱！'
+      });
+
+      // 手术 1/3: pre->next = NULL;
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'p', [preNode.id]: 'pre', [tailNode.id]: 'tail' }),
+        pId: pNode.id,
+        preId: preNode.id,
+        tailId: tailNode.id,
+        surgery: { phase: 'cut_tail', pId: pNode.id, pNextId: pNextNode.id, preId: preNode.id, tailId: tailNode.id },
+        cond,
+        roundText: `第 ${round} 轮 · 手术 1/3`,
+        activeLine: 14,
+        lineStyle: 'active-red',
+        tone: 'red',
+        badge: '手术 1/3：先断尾',
+        title: `执行 pre->next = NULL（剪断 ${nodeName(preNode)} 到 ${nodeName(tailNode)} 的连线）`,
+        body: `先把 ${nodeName(preNode)} 的 next 改成 NULL，让它成为新的表尾！这样等会儿把 ${nodeName(tailNode)} 插到前面后，链表末尾能正常结束。`,
+        tip: '⚠️ 为什么必须先断尾？如果漏写这行，pre 依然指着 tail，而 tail 又插回前面，链表就会首尾相连变成死循环环！'
+      });
+
+      // 手术 2/3: tail->next = p->next;
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'p', [preNode.id]: 'pre', [tailNode.id]: 'tail' }, tailNode.id),
+        pId: pNode.id,
+        preId: preNode.id,
+        tailId: tailNode.id,
+        surgery: { phase: 'tail_to_pnext', pId: pNode.id, pNextId: pNextNode.id, preId: preNode.id, tailId: tailNode.id },
+        cond,
+        roundText: `第 ${round} 轮 · 手术 2/3`,
+        activeLine: 15,
+        lineStyle: 'active-fuchsia',
+        tone: 'fuchsia',
+        badge: '手术 2/3：牵老下家',
+        title: `执行 tail->next = p->next（${nodeName(tailNode)} 牵住 ${nodeName(pNextNode)}）`,
+        body: `${nodeName(tailNode)} 向上浮起，伸出紫红色弧线箭头，先紧紧牵住 p 原来的后继 ${nodeName(pNextNode)}！此时 p 和 tail 同时指向 ${nodeName(pNextNode)}，后面的整条链表绝对不会丢。`,
+        tip: '⚠️ 为什么不能和下一行写反？如果先改 p->next = tail，就彻底丢失了 p 原来后继的地址，后面链表直接断掉失踪！'
+      });
+
+      // 手术 3/3: p->next = tail;
+      out.push({
+        nodes: snapNodes(list, { [pNode.id]: 'p', [preNode.id]: 'pre', [tailNode.id]: 'tail' }, tailNode.id),
+        pId: pNode.id,
+        preId: preNode.id,
+        tailId: tailNode.id,
+        surgery: { phase: 'p_to_tail', pId: pNode.id, pNextId: pNextNode.id, preId: preNode.id, tailId: tailNode.id },
+        cond,
+        roundText: `第 ${round} 轮 · 手术 3/3`,
+        activeLine: 16,
+        lineStyle: 'active-blue',
+        tone: 'blue',
+        badge: '手术 3/3：完成插入',
+        title: `执行 p->next = tail（${nodeName(pNode)} 断开旧线，改连向 ${nodeName(tailNode)}）`,
+        body: `断开 ${nodeName(pNode)} 到 ${nodeName(pNextNode)} 的旧连线，让 ${nodeName(pNode)} 的 next 指向浮起的 ${nodeName(tailNode)}！至此，${nodeName(tailNode)} 已稳稳插入到 ${nodeName(pNode)} 和 ${nodeName(pNextNode)} 之间。`,
+        tip: '💡 点击「下一步」，看链表平滑拉直成新的线性顺序，并且 p 跳过 tail 前进！'
+      });
+
+      // 物理重排数组：将 tail 移到 pIdx + 1 位置，并执行 p = tail->next
+      const [movedTail] = list.splice(tailIdx, 1);
+      list.splice(pIdx + 1, 0, movedTail);
+      pIdx = pIdx + 2; // 跳过刚插入的 tail，来到原来的 pNextNode
+
+      const newCond = evalOuterCond(list, pIdx);
+      out.push({
+        nodes: snapNodes(list, { [list[pIdx].id]: 'p', [movedTail.id]: 'done' }),
+        pId: list[pIdx].id,
+        preId: null,
+        tailId: movedTail.id,
+        surgery: null,
+        cond: newCond,
+        roundText: `第 ${round} 轮完成`,
+        activeLine: 19,
+        lineStyle: 'active-blue',
+        tone: 'blue',
+        badge: '拉直链表 & p 推进',
+        title: `执行 p = tail->next，链表拉直，p 跳到 ${nodeName(list[pIdx])}`,
+        body: `链表拉直排齐！${nodeName(movedTail)} 已就位。p 跳过刚插进来的 ${nodeName(movedTail)}，直接移动到 ${nodeName(list[pIdx])}，准备进入下一轮外层 while 条件检查。`,
+        tip: '💡 此时 tail 已经完成了本轮使命，下一轮循环会重新计算新的 pre 和 tail。'
+      });
+    }
+
+    return out;
+  }
+
+  // 计算结点坐标
+  function computeLayout(nodes) {
+    const map = {};
+    let x = START_X;
+    nodes.forEach((n, idx) => {
+      const w = n.type === 'null' ? NULL_W : NODE_W;
+      map[n.id] = { x, w, cx: x + w / 2, idx };
+      x += w + GAP;
+    });
+    return { map, totalW: x - GAP + START_X };
+  }
+
+  // 更新条件监视器 UI
+  function updateCondUI(cond) {
+    const setItem = (box, icon, ok) => {
+      box.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg border font-mono text-xs ${
+        ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'
+      }`;
+      icon.textContent = ok ? '✔' : '✘';
+    };
+    setItem(cond1Box, cond1Icon, cond.c1);
+    setItem(cond2Box, cond2Icon, cond.c2);
+    setItem(cond3Box, cond3Icon, cond.c3);
+
+    condOverall.textContent = cond.all ? '✔ 满足，进入循环' : '✘ 不满足，结束循环';
+    condOverall.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+      cond.all ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+    }`;
+  }
+
+  // 渲染指定步骤
+  function renderStep(idx) {
+    const st = steps[idx];
+    if (!st) return;
+
+    roundBadge.textContent = st.roundText;
+    stepBadge.textContent = `第 ${idx + 1} / ${steps.length} 步`;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === steps.length - 1;
+
+    const { map, totalW } = computeLayout(st.nodes);
+    const stageW = Math.max(780, totalW);
+    listStage.style.width = stageW + 'px';
+
+    // 差量更新结点 DOM，保持 data-id 以触发平滑飞行过渡
+    const activeIds = new Set(st.nodes.map(n => n.id));
+    Array.from(nodesLayer.children).forEach(el => {
+      if (!activeIds.has(el.dataset.id)) el.remove();
+    });
+
+    st.nodes.forEach(n => {
+      let el = nodesLayer.querySelector(`[data-id="${n.id}"]`);
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset.id = n.id;
+        if (n.type === 'null') {
+          el.className = 'll-node node-null';
+          el.textContent = 'NULL';
+        } else if (n.type === 'head') {
+          el.className = 'll-node node-head';
+          el.innerHTML = `
+            <div class="node-data">L<span class="node-sub">头结点</span></div>
+            <div class="node-next"><span class="next-dot"></span>next</div>
+          `;
+        } else {
+          el.className = 'll-node';
+          el.innerHTML = `
+            <div class="node-data">${n.data}<span class="node-sub">data</span></div>
+            <div class="node-next"><span class="next-dot"></span>next</div>
+          `;
+        }
+        nodesLayer.appendChild(el);
+      }
+
+      el.classList.remove('hl-p', 'hl-pre', 'hl-tail', 'hl-done');
+      if (n.hl) el.classList.add('hl-' + n.hl);
+
+      const pos = map[n.id];
+      const dy = n.floating ? FLOAT_DY : 0;
+      el.style.transform = `translate3d(${pos.x}px, ${dy}px, 0)`;
+    });
+
+    // 绘制 SVG 连线与指针手术特效
+    listSvg.setAttribute('viewBox', `0 0 ${stageW} 310`);
+    let svg = `
+      <defs>
+        <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+        </marker>
+        <marker id="arr-faded" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1" />
+        </marker>
+        <marker id="arr-fuchsia" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#c026d3" />
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+        </marker>
+        <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+        </marker>
+      </defs>
+    `;
+
+    const midY = NODE_Y + 26;
+    const surg = st.surgery;
+
+    for (let i = 0; i < st.nodes.length - 1; i++) {
+      const cur = st.nodes[i];
+      const nxt = st.nodes[i + 1];
+      const p1 = map[cur.id];
+      const p2 = map[nxt.id];
+      const x1 = p1.x + p1.w;
+      const x2 = p2.x - 4;
+
+      // 判断特殊断开的边
+      const isCutPreTail = surg && cur.id === surg.preId && nxt.id === surg.tailId;
+      const isCutTailNull = surg && (surg.phase === 'tail_to_pnext' || surg.phase === 'p_to_tail') && cur.id === surg.tailId && nxt.type === 'null';
+      const isCutPPNext = surg && surg.phase === 'p_to_tail' && cur.id === surg.pId && nxt.id === surg.pNextId;
+
+      if (isCutPreTail) {
+        if (surg.phase === 'cut_tail') {
+          const mx = (x1 + x2) / 2;
+          svg += `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-faded)" />`;
+          svg += `<g class="cut-x" style="transform-origin: ${mx}px ${midY}px">
+            <circle cx="${mx}" cy="${midY}" r="11" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+            <path d="M ${mx - 4.5} ${midY - 4.5} L ${mx + 4.5} ${midY + 4.5} M ${mx + 4.5} ${midY - 4.5} L ${mx - 4.5} ${midY + 4.5}" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+          </g>`;
+        }
+        // 在 cut_tail / tail_to_pnext / p_to_tail 阶段，明确画出 pre -> NULL
+        const preX = p1.x + p1.w - 14;
+        const preBottomY = NODE_Y + 52;
+        svg += `
+          <path d="M ${preX} ${preBottomY} L ${preX} ${preBottomY + 26}" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)" />
+          <rect x="${preX - 24}" y="${preBottomY + 28}" width="48" height="20" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3,2"/>
+          <text x="${preX}" y="${preBottomY + 42}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#b45309">NULL</text>
+        `;
+      } else if (isCutTailNull) {
+        // tail 已浮起并改指 pNext，不再画向 NULL 的线
+      } else if (isCutPPNext) {
+        const mx = (x1 + x2) / 2;
+        svg += `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-faded)" />`;
+        svg += `<g class="cut-x" style="transform-origin: ${mx}px ${midY}px">
+          <circle cx="${mx}" cy="${midY}" r="11" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
+          <path d="M ${mx - 4.5} ${midY - 4.5} L ${mx + 4.5} ${midY + 4.5} M ${mx + 4.5} ${midY - 4.5} L ${mx - 4.5} ${midY + 4.5}" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+        </g>`;
+      } else {
+        svg += `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-gray)" />`;
+      }
+    }
+
+    // 手术 2/3 & 3/3：绘制 tail->next = p->next 的紫红色彩色弧线
+    if (surg && (surg.phase === 'tail_to_pnext' || surg.phase === 'p_to_tail')) {
+      const tailPos = map[surg.tailId];
+      const pNextPos = map[surg.pNextId];
+      if (tailPos && pNextPos) {
+        const sx = tailPos.x + tailPos.w - 12;
+        const sy = NODE_Y + FLOAT_DY + 26;
+        const ex = pNextPos.x + pNextPos.w * 0.52;
+        const ey = NODE_Y - 5;
+        const ctrlX = (sx + ex) / 2;
+        const ctrlY = NODE_Y + FLOAT_DY - 44;
+        svg += `
+          <path class="${surg.phase === 'tail_to_pnext' ? 'arc-animate' : ''}"
+                d="M ${sx} ${sy} C ${sx + 34} ${ctrlY}, ${ex} ${ctrlY}, ${ex} ${ey}"
+                fill="none" stroke="#c026d3" stroke-width="3" marker-end="url(#arr-fuchsia)" />
+          <rect x="${ctrlX - 66}" y="${ctrlY + 14}" width="132" height="22" rx="11" fill="#fdf4ff" stroke="#c026d3" stroke-width="1.4" />
+          <text x="${ctrlX}" y="${ctrlY + 29}" text-anchor="middle" font-size="11" font-weight="700" fill="#a21caf">tail-&gt;next = p-&gt;next</text>
+        `;
+      }
+    }
+
+    // 手术 3/3：绘制 p->next = tail 的蓝色弧线
+    if (surg && surg.phase === 'p_to_tail') {
+      const pPos = map[surg.pId];
+      const tailPos = map[surg.tailId];
+      if (pPos && tailPos) {
+        const sx = pPos.x + pPos.w - 14;
+        const sy = NODE_Y - 2;
+        const ex = tailPos.x - 4;
+        const ey = NODE_Y + FLOAT_DY + 28;
+        const ctrlX = (sx + ex) / 2;
+        const ctrlY = NODE_Y + FLOAT_DY + 16;
+        svg += `
+          <path class="arc-animate"
+                d="M ${sx} ${sy} Q ${ctrlX} ${ctrlY} ${ex} ${ey}"
+                fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-blue)" />
+          <rect x="${ctrlX - 50}" y="${ctrlY - 2}" width="100" height="22" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+          <text x="${ctrlX}" y="${ctrlY + 13}" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">p-&gt;next = tail</text>
+        `;
+      }
+    }
+
+    listSvg.innerHTML = svg;
+
+    // 更新三指针标签位置（不同指针纵向错开，绝不重叠）
+    // p 在结点下方
+    if (st.pId && map[st.pId]) {
+      const pos = map[st.pId];
+      ptrP.style.opacity = '1';
+      ptrP.style.transform = `translate3d(${pos.cx - 52}px, ${NODE_Y + 60}px, 0)`;
+    } else {
+      ptrP.style.opacity = '0';
+    }
+
+    // pre 在结点上方
+    if (st.preId && map[st.preId]) {
+      const pos = map[st.preId];
+      ptrPre.style.opacity = '1';
+      ptrPre.style.transform = `translate3d(${pos.cx - 52}px, ${NODE_Y - 46}px, 0)`;
+    } else {
+      ptrPre.style.opacity = '0';
+    }
+
+    // tail 在结点上方（若浮起则跟随浮起，若和 pre 同结点则再往上错开）
+    if (st.tailId && map[st.tailId]) {
+      const pos = map[st.tailId];
+      const tailNode = st.nodes.find(n => n.id === st.tailId);
+      const baseTop = tailNode && tailNode.floating ? (NODE_Y + FLOAT_DY - 44) : (NODE_Y - 46);
+      const offsetY = (st.preId === st.tailId) ? -34 : 0;
+      ptrTail.style.opacity = '1';
+      ptrTail.style.transform = `translate3d(${pos.cx - 52}px, ${baseTop + offsetY}px, 0)`;
+    } else {
+      ptrTail.style.opacity = '0';
+    }
+
+    // 更新条件监视器 & 指针值
+    updateCondUI(st.cond);
+    const findData = id => {
+      if (!id) return '-';
+      const found = st.nodes.find(n => n.id === id);
+      return nodeName(found);
+    };
+    valP.textContent = findData(st.pId);
+    valPre.textContent = findData(st.preId);
+    valTail.textContent = findData(st.tailId);
+
+    // 更新代码高亮
+    CODE_LINES.forEach(line => {
+      if (line.text === '') return;
+      const el = document.getElementById(`cl-${line.num}`);
+      const ar = document.getElementById(`ca-${line.num}`);
+      el.classList.remove('active-blue', 'active-amber', 'active-fuchsia', 'active-red');
+      ar.textContent = '';
+      if (line.num === st.activeLine) {
+        el.classList.add(st.lineStyle || 'active-blue');
+        ar.textContent = '▶';
+      }
+    });
+
+    // 更新白话解说卡片风格
+    const toneStyles = {
+      blue:    { card: 'bg-blue-50 border-blue-200',       badge: 'bg-blue-600',    warn: 'border-blue-600' },
+      amber:   { card: 'bg-amber-50 border-amber-200',     badge: 'bg-amber-500',   warn: 'border-amber-500' },
+      fuchsia: { card: 'bg-fuchsia-50 border-fuchsia-200', badge: 'bg-fuchsia-600', warn: 'border-fuchsia-600' },
+      red:     { card: 'bg-rose-50 border-rose-200',       badge: 'bg-rose-600',    warn: 'border-rose-600' },
+      green:   { card: 'bg-emerald-50 border-emerald-200', badge: 'bg-emerald-600', warn: 'border-emerald-600' }
+    };
+    const ts = toneStyles[st.tone] || toneStyles.blue;
+    explainCard.className = `rounded-xl border p-4 flex-1 flex flex-col justify-between gap-4 transition-colors duration-200 ${ts.card}`;
+    explainBadge.className = `inline-block text-xs font-bold px-2.5 py-1 rounded-full text-white mb-2.5 ${ts.badge}`;
+    explainBadge.textContent = st.badge;
+    explainTitle.textContent = st.title;
+    explainBody.textContent = st.body;
+    explainWarning.className = `bg-white/85 border-l-4 rounded-lg px-3.5 py-2.5 text-xs md:text-sm text-slate-700 leading-relaxed ${ts.warn}`;
+    explainWarning.innerHTML = st.tip;
+  }
+
+  // 加载预设
+  function loadPreset(key) {
+    stopPlay();
+    steps = buildSteps(PRESETS[key]);
+    stepIdx = 0;
+    nodesLayer.innerHTML = '';
+    renderStep(0);
+  }
+
+  function getDelay() {
+    const v = Number(speedSlider.value);
+    if (v === 1) return 1800;
+    if (v === 2) return 1100;
+    return 550;
+  }
+
+  function startPlay() {
+    if (stepIdx >= steps.length - 1) {
+      stepIdx = 0;
+      renderStep(0);
+    }
+    isPlaying = true;
+    btnPlay.textContent = '⏸ 暂停';
+    btnPlay.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 min-w-[116px] transition cursor-pointer';
+    playTimer = setInterval(() => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        renderStep(stepIdx);
+      } else {
+        stopPlay();
+      }
+    }, getDelay());
+  }
+
+  function stopPlay() {
+    isPlaying = false;
+    clearInterval(playTimer);
+    playTimer = null;
+    btnPlay.textContent = '▶ 自动播放';
+    btnPlay.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-w-[116px] transition cursor-pointer';
+  }
+
+  // 事件绑定
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+      });
+      btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold border transition cursor-pointer bg-blue-600 text-white border-blue-600';
+      loadPreset(btn.dataset.preset);
+    });
+  });
+
+  btnReset.addEventListener('click', () => {
+    stopPlay();
+    stepIdx = 0;
+    renderStep(0);
+  });
+
+  btnPrev.addEventListener('click', () => {
+    stopPlay();
+    if (stepIdx > 0) {
+      stepIdx--;
+      renderStep(stepIdx);
+    }
+  });
+
+  btnNext.addEventListener('click', () => {
+    stopPlay();
+    if (stepIdx < steps.length - 1) {
+      stepIdx++;
+      renderStep(stepIdx);
+    }
+  });
+
+  btnPlay.addEventListener('click', () => {
+    if (isPlaying) stopPlay();
+    else startPlay();
+  });
+
+  speedSlider.addEventListener('input', () => {
+    const labels = { 1: '慢', 2: '中', 3: '快' };
+    speedText.textContent = labels[speedSlider.value];
+    if (isPlaying) {
+      stopPlay();
+      startPlay();
+    }
+  });
+
+  // 启动
+  renderCodeShell();
+  loadPreset('odd5');
+})();
+</script>
+</body>
+</html>

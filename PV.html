@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作系统同步与互斥演示</title>
+    <style>        * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Microsoft YaHei', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .demo-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .demo-section h2 {
+        color: #667eea;
+        margin-bottom: 20px;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .description {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+    }
+
+    .visualization {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        min-height: 300px;
+        background: #f0f4f8;
+        border-radius: 10px;
+        padding: 30px;
+        position: relative;
+    }
+
+    .process {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        position: relative;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .process:hover {
+        transform: scale(1.1);
+    }
+
+    .process.waiting {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        animation: pulse 1s infinite;
+    }
+
+    .process.running {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        animation: spin 2s linear infinite;
+    }
+
+    .process.blocked {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        opacity: 0.5;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .resource {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .resource-label {
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .resource-count {
+        font-size: 32px;
+        color: #764ba2;
+    }
+
+    .semaphore-value {
+        position: absolute;
+        top: -30px;
+        background: #667eea;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .controls {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+
+    .log {
+        margin-top: 20px;
+        background: #1e1e1e;
+        color: #00ff00;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        max-height: 150px;
+        overflow-y: auto;
+        font-size: 14px;
+    }
+
+    .log-entry {
+        margin-bottom: 5px;
+    }
+
+    .queue {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 15px;
+        background: #e9ecef;
+        border-radius: 8px;
+        min-height: 60px;
+        align-items: center;
+    }
+
+    .queue-label {
+        font-weight: bold;
+        color: #667eea;
+        margin-right: 10px;
+    }
+
+    .queue-item {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .monitor-state {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+        background: #fff3cd;
+        border-radius: 8px;
+        border: 2px solid #ffc107;
+    }
+
+    .monitor-state-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px;
+        background: white;
+        border-radius: 5px;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+
+    .status-free {
+        background: #28a745;
+    }
+
+    .status-busy {
+        background: #dc3545;
+    }    </style>
+</head>
+<body>
+<div class="container"><h1>操作系统同步与互斥演示</h1>        <!-- 信号量演示 -->
+    <div class="demo-section"><h2>1. 信号量 (Semaphore)</h2>
+        <div class="description"><strong>原理：</strong>信号量是一个整型变量，通过P操作（wait）和V操作（signal）来实现进程间的同步与互斥。当信号量>0时表示资源可用，=0时表示资源被占用。
+        </div>
+        <div class="visualization" id="semaphore-viz">
+            <div class="process" id="sem-p1" onclick="semaphoreRequest('P1')">P1</div>
+            <div class="process" id="sem-p2" onclick="semaphoreRequest('P2')">P2</div>
+            <div class="resource">
+                <div class="semaphore-value" id="sem-value">S = 1</div>
+                <div class="resource-label">共享资源</div>
+                <div class="resource-count">🔒</div>
+            </div>
+            <div class="process" id="sem-p3" onclick="semaphoreRequest('P3')">P3</div>
+            <div class="process" id="sem-p4" onclick="semaphoreRequest('P4')">P4</div>
+        </div>
+        <div class="queue"><span class="queue-label">等待队列：</span>
+            <div id="sem-queue"></div>
+        </div>
+        <div class="controls">
+            <button class="btn-primary" onclick="semaphoreRequest('Random')">请求资源 (P操作)</button>
+            <button class="btn-success" onclick="semaphoreRelease()">释放资源 (V操作)</button>
+            <button class="btn-danger" onclick="semaphoreReset()">重置</button>
+        </div>
+        <div class="log" id="sem-log"></div>
+    </div>        <!-- 互斥锁演示 -->
+    <div class="demo-section"><h2>2. 互斥锁 (Mutex)</h2>
+        <div class="description"><strong>原理：</strong>互斥锁是一种特殊的二元信号量，用于保护临界区。同一时刻只允许一个进程持有锁，其他进程必须等待锁释放。
+        </div>
+        <div class="visualization" id="mutex-viz">
+            <div class="process" id="mutex-p1" onclick="mutexLock('P1')">P1</div>
+            <div class="process" id="mutex-p2" onclick="mutexLock('P2')">P2</div>
+            <div class="resource">
+                <div class="resource-label">临界区</div>
+                <div class="resource-count" id="mutex-lock">🔓</div>
+                <div style="margin-top: 10px; font-size: 12px;" id="mutex-owner">未占用</div>
+            </div>
+            <div class="process" id="mutex-p3" onclick="mutexLock('P3')">P3</div>
+            <div class="process" id="mutex-p4" onclick="mutexLock('P4')">P4</div>
+        </div>
+        <div class="queue"><span class="queue-label">阻塞队列：</span>
+            <div id="mutex-queue"></div>
+        </div>
+        <div class="controls">
+            <button class="btn-primary" onclick="mutexLock('Random')">获取锁 (lock)</button>
+            <button class="btn-success" onclick="mutexUnlock()">释放锁 (unlock)</button>
+            <button class="btn-danger" onclick="mutexReset()">重置</button>
+        </div>
+        <div class="log" id="mutex-log"></div>
+    </div>        <!-- 管程演示 -->
+    <div class="demo-section"><h2>3. 管程 (Monitor)</h2>
+        <div class="description"><strong>原理：</strong>管程是一种高级同步机制，将共享数据和操作封装在一起。同一时刻只允许一个进程在管程内执行，通过条件变量实现进程的等待和唤醒。
+        </div>
+        <div class="visualization" id="monitor-viz">
+            <div class="process" id="mon-p1" onclick="monitorEnter('P1')">P1</div>
+            <div class="process" id="mon-p2" onclick="monitorEnter('P2')">P2</div>
+            <div class="resource">
+                <div class="resource-label">管程</div>
+                <div class="resource-count">📦</div>
+                <div class="monitor-state" id="monitor-state">
+                    <div class="monitor-state-item"><span><span class="status-indicator status-free"></span>入口</span>
+                        <span id="monitor-entry">空闲</span></div>
+                    <div class="monitor-state-item"><span>缓冲区</span> <span id="monitor-buffer">0/5</span></div>
+                </div>
+            </div>
+            <div class="process" id="mon-p3" onclick="monitorEnter('P3')">P3</div>
+            <div class="process" id="mon-p4" onclick="monitorEnter('P4')">P4</div>
+        </div>
+        <div class="queue"><span class="queue-label">入口队列：</span>
+            <div id="monitor-entry-queue"></div>
+        </div>
+        <div class="queue"><span class="queue-label">条件队列：</span>
+            <div id="monitor-condition-queue"></div>
+        </div>
+        <div class="controls">
+            <button class="btn-primary" onclick="monitorEnter('Random')">进入管程</button>
+            <button class="btn-warning" onclick="monitorWait()">条件等待 (wait)</button>
+            <button class="btn-success" onclick="monitorSignal()">唤醒进程 (signal)</button>
+            <button class="btn-danger" onclick="monitorReset()">重置</button>
+        </div>
+        <div class="log" id="monitor-log"></div>
+    </div>
+</div>
+<script>        // 信号量状态        let semaphoreState = {            value: 1,            currentProcess: null,            waitQueue: [],            processes: ['P1', 'P2', 'P3', 'P4']        };        // 互斥锁状态        let mutexState = {            locked: false,            owner: null,            waitQueue: [],            processes: ['P1', 'P2', 'P3', 'P4']        };        // 管程状态        let monitorState = {            occupied: false,            currentProcess: null,            entryQueue: [],            conditionQueue: [],            buffer: 0,            bufferSize: 5,            processes: ['P1', 'P2', 'P3', 'P4']        };        // 信号量操作        function semaphoreRequest(processName) {            if (processName === 'Random') {                const available = semaphoreState.processes.filter(p =>                     p !== semaphoreState.currentProcess &&                     !semaphoreState.waitQueue.includes(p)                );                if (available.length === 0) {                    addLog('sem-log', '所有进程都在使用或等待中');                    return;                }                processName = available[Math.floor(Math.random() * available.length)];            }            if (semaphoreState.currentProcess === processName) {                addLog('sem-log', `${processName} 已经持有资源`);                return;            }            if (semaphoreState.waitQueue.includes(processName)) {                addLog('sem-log', `${processName} 已经在等待队列中`);                return;            }            if (semaphoreState.value > 0) {                semaphoreState.value--;                semaphoreState.currentProcess = processName;                updateSemaphoreUI();                addLog('sem-log', `✓ ${processName} 执行P操作成功，获得资源 (S=${semaphoreState.value})`);            } else {                semaphoreState.waitQueue.push(processName);                updateSemaphoreUI();                addLog('sem-log', `✗ ${processName} 执行P操作，资源不可用，进入等待队列`);            }        }        function semaphoreRelease() {            if (!semaphoreState.currentProcess) {                addLog('sem-log', '当前没有进程持有资源');                return;            }            const released = semaphoreState.currentProcess;            semaphoreState.currentProcess = null;            semaphoreState.value++;            if (semaphoreState.waitQueue.length > 0) {                const next = semaphoreState.waitQueue.shift();                semaphoreState.value--;                semaphoreState.currentProcess = next;                addLog('sem-log', `✓ ${released} 执行V操作，${next} 从等待队列中获得资源`);            } else {                addLog('sem-log', `✓ ${released} 执行V操作，释放资源 (S=${semaphoreState.value})`);            }            updateSemaphoreUI();        }        function semaphoreReset() {            semaphoreState = {                value: 1,                currentProcess: null,                waitQueue: [],                processes: ['P1', 'P2', 'P3', 'P4']            };            updateSemaphoreUI();            document.getElementById('sem-log').innerHTML = '';            addLog('sem-log', '信号量已重置');        }        function updateSemaphoreUI() {            document.getElementById('sem-value').textContent = `S = ${semaphoreState.value}`;                        semaphoreState.processes.forEach(p => {                const elem = document.getElementById(`sem-${p.toLowerCase()}`);                elem.className = 'process';                if (p === semaphoreState.currentProcess) {                    elem.classList.add('running');                } else if (semaphoreState.waitQueue.includes(p)) {                    elem.classList.add('waiting');                }            });            const queueElem = document.getElementById('sem-queue');            queueElem.innerHTML = semaphoreState.waitQueue.map(p =>                 `<div class="queue-item">${p}</div>`            ).join('');        }        // 互斥锁操作        function mutexLock(processName) {            if (processName === 'Random') {                const available = mutexState.processes.filter(p =>                     p !== mutexState.owner &&                     !mutexState.waitQueue.includes(p)                );                if (available.length === 0) {                    addLog('mutex-log', '所有进程都在使用或等待中');                    return;                }                processName = available[Math.floor(Math.random() * available.length)];            }            if (mutexState.owner === processName) {                addLog('mutex-log', `${processName} 已经持有锁`);                return;            }            if (mutexState.waitQueue.includes(processName)) {                addLog('mutex-log', `${processName} 已经在阻塞队列中`);                return;            }            if (!mutexState.locked) {                mutexState.locked = true;                mutexState.owner = processName;                updateMutexUI();                addLog('mutex-log', `✓ ${processName} 成功获取锁，进入临界区`);            } else {                mutexState.waitQueue.push(processName);                updateMutexUI();                addLog('mutex-log', `✗ ${processName} 请求锁失败，进入阻塞队列`);            }        }        function mutexUnlock() {            if (!mutexState.locked) {                addLog('mutex-log', '锁未被占用');                return;            }            const released = mutexState.owner;            mutexState.locked = false;            mutexState.owner = null;            if (mutexState.waitQueue.length > 0) {                const next = mutexState.waitQueue.shift();                mutexState.locked = true;                mutexState.owner = next;                addLog('mutex-log', `✓ ${released} 释放锁，${next} 从阻塞队列中获取锁`);            } else {                addLog('mutex-log', `✓ ${released} 释放锁`);            }            updateMutexUI();        }        function mutexReset() {            mutexState = {                locked: false,                owner: null,                waitQueue: [],                processes: ['P1', 'P2', 'P3', 'P4']            };            updateMutexUI();            document.getElementById('mutex-log').innerHTML = '';            addLog('mutex-log', '互斥锁已重置');        }        function updateMutexUI() {            document.getElementById('mutex-lock').textContent = mutexState.locked ? '🔒' : '🔓';            document.getElementById('mutex-owner').textContent = mutexState.owner || '未占用';                        mutexState.processes.forEach(p => {                const elem = document.getElementById(`mutex-${p.toLowerCase()}`);                elem.className = 'process';                if (p === mutexState.owner) {                    elem.classList.add('running');                } else if (mutexState.waitQueue.includes(p)) {                    elem.classList.add('blocked');                }            });            const queueElem = document.getElementById('mutex-queue');            queueElem.innerHTML = mutexState.waitQueue.map(p =>                 `<div class="queue-item">${p}</div>`            ).join('');        }        // 管程操作        function monitorEnter(processName) {            if (processName === 'Random') {                const available = monitorState.processes.filter(p =>                     p !== monitorState.currentProcess &&                     !monitorState.entryQueue.includes(p) &&                    !monitorState.conditionQueue.includes(p)                );                if (available.length === 0) {                    addLog('monitor-log', '所有进程都在使用或等待中');                    return;                }                processName = available[Math.floor(Math.random() * available.length)];            }            if (monitorState.currentProcess === processName) {                addLog('monitor-log', `${processName} 已经在管程内`);                return;            }            if (monitorState.entryQueue.includes(processName)) {                addLog('monitor-log', `${processName} 已经在入口队列中`);                return;            }            if (!monitorState.occupied) {                monitorState.occupied = true;                monitorState.currentProcess = processName;                monitorState.buffer = Math.min(monitorState.buffer + 1, monitorState.bufferSize);                updateMonitorUI();                addLog('monitor-log', `✓ ${processName} 进入管程，缓冲区+1`);                                setTimeout(() => {                    if (monitorState.currentProcess === processName) {                        monitorExit();                    }                }, 3000);            } else {                monitorState.entryQueue.push(processName);                updateMonitorUI();                addLog('monitor-log', `✗ ${processName} 管程被占用，进入入口队列`);            }        }        function monitorExit() {            if (!monitorState.occupied) return;            const exiting = monitorState.currentProcess;            monitorState.occupied = false;            monitorState.currentProcess = null;            if (monitorState.conditionQueue.length > 0) {                const next = monitorState.conditionQueue.shift();                monitorState.occupied = true;                monitorState.currentProcess = next;                addLog('monitor-log', `✓ ${exiting} 退出管程，${next} 从条件队列被唤醒并进入`);            } else if (monitorState.entryQueue.length > 0) {                const next = monitorState.entryQueue.shift();                monitorState.occupied = true;                monitorState.currentProcess = next;                monitorState.buffer = Math.min(monitorState.buffer + 1, monitorState.bufferSize);                addLog('monitor-log', `✓ ${exiting} 退出管程，${next} 从入口队列进入`);                                setTimeout(() => {                    if (monitorState.currentProcess === next) {                        monitorExit();                    }                }, 3000);            } else {                addLog('monitor-log', `✓ ${exiting} 退出管程`);            }            updateMonitorUI();        }        function monitorWait() {            if (!monitorState.occupied) {                addLog('monitor-log', '当前没有进程在管程内');                return;            }            if (monitorState.buffer >= monitorState.bufferSize) {                const waiting = monitorState.currentProcess;                monitorState.conditionQueue.push(waiting);                monitorState.occupied = false;                monitorState.currentProcess = null;                if (monitorState.entryQueue.length > 0) {                    const next = monitorState.entryQueue.shift();                    monitorState.occupied = true;                    monitorState.currentProcess = next;                    monitorState.buffer = Math.min(monitorState.buffer + 1, monitorState.bufferSize);                    addLog('monitor-log', `⏸ ${waiting} 缓冲区满，进入条件队列，${next} 进入管程`);                                        setTimeout(() => {                        if (monitorState.currentProcess === next) {                            monitorExit();                        }                    }, 3000);                } else {                    addLog('monitor-log', `⏸ ${waiting} 缓冲区满，进入条件队列`);                }                updateMonitorUI();            } else {                addLog('monitor-log', '缓冲区未满，无需等待');            }        }        function monitorSignal() {            if (monitorState.conditionQueue.length === 0) {                addLog('monitor-log', '条件队列为空，无进程可唤醒');                return;            }            if (monitorState.buffer > 0) {                monitorState.buffer--;                addLog('monitor-log', `✓ 缓冲区-1，可以唤醒等待进程`);                updateMonitorUI();            }        }        function monitorReset() {            monitorState = {                occupied: false,                currentProcess: null,                entryQueue: [],                conditionQueue: [],                buffer: 0,                bufferSize: 5,                processes: ['P1', 'P2', 'P3', 'P4']            };            updateMonitorUI();            document.getElementById('monitor-log').innerHTML = '';            addLog('monitor-log', '管程已重置');        }        function updateMonitorUI() {            const entryStatus = document.getElementById('monitor-entry');            const indicator = entryStatus.previousElementSibling.querySelector('.status-indicator');                        if (monitorState.occupied) {                entryStatus.textContent = monitorState.currentProcess;                indicator.className = 'status-indicator status-busy';            } else {                entryStatus.textContent = '空闲';                indicator.className = 'status-indicator status-free';            }            document.getElementById('monitor-buffer').textContent =                 `${monitorState.buffer}/${monitorState.bufferSize}`;            monitorState.processes.forEach(p => {                const elem = document.getElementById(`mon-${p.toLowerCase()}`);                elem.className = 'process';                if (p === monitorState.currentProcess) {                    elem.classList.add('running');                } else if (monitorState.entryQueue.includes(p)) {                    elem.classList.add('waiting');                } else if (monitorState.conditionQueue.includes(p)) {                    elem.classList.add('blocked');                }            });            document.getElementById('monitor-entry-queue').innerHTML =                 monitorState.entryQueue.map(p => `<div class="queue-item">${p}</div>`).join('');                        document.getElementById('monitor-condition-queue').innerHTML =                 monitorState.conditionQueue.map(p => `<div class="queue-item">${p}</div>`).join('');        }        // 通用日志函数        function addLog(logId, message) {            const log = document.getElementById(logId);            const time = new Date().toLocaleTimeString();            const entry = document.createElement('div');            entry.className = 'log-entry';            entry.textContent = `[${time}] ${message}`;            log.appendChild(entry);            log.scrollTop = log.scrollHeight;        }        // 初始化        updateSemaphoreUI();        updateMutexUI();        updateMonitorUI();    </script>
+</body>
+</html></script></div></button></div></span></div></span></div></span></div></span></span></div></strong></div></h2></div></button></div></span></div></strong></div></h2></div></button></div></span></div></div></strong></div></h2></div></h1></div></body></style></title></head></html>
