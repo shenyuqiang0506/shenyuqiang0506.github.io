@@ -6,19 +6,24 @@
   <title>408 真题可视化 · 历年考研统考真题分步动画合集</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-subtle: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --indigo: #4f46e5;
+      --bg: #f6f4ef;
+      --surface: #fdfcf9;
+      --surface-soft: #f6f4ee;
+      --surface-muted: #f0ede6;
+      --text: #2c2a27;
+      --text-muted: #5c574f;
+      --text-subtle: #7e786e;
+      --text-faint: #aba498;
+      --border: #e8e4dc;
+      --border-soft: #e2ddd3;
+      --border-hover: #c8c1b4;
+      --ink: #38342e;
+      --ink-hover: #4b463e;
+      --ink-text: #fdfcf9;
       --radius: 16px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 1px 2px rgba(44, 42, 39, 0.04);
+      --shadow-hover: 0 10px 26px -12px rgba(44, 42, 39, 0.13);
+      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b655c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     }
 
     * {
@@ -36,10 +41,26 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    :focus-visible {
+      outline: 2px solid #5c574f;
+      outline-offset: 2px;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
     .page-wrap {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 22px 18px 56px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -68,61 +89,52 @@
       padding: 7px 14px;
       border-radius: 999px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       color: var(--text-muted);
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
       box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
     }
 
     .nav-pill:hover {
-      color: var(--primary);
-      border-color: #bfdbfe;
-      background: #eff6ff;
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: var(--surface-soft);
+      transform: translateY(-1px);
     }
 
     .nav-pill.secondary {
-      background: transparent;
-      box-shadow: none;
+      background: var(--bg);
     }
 
     .purity-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
-      color: #4338ca;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+      color: #4d4841;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
-    /* 头部横幅 */
+    /* 头部纸张主卡 */
     .hero-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px 26px;
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 2px 12px -6px rgba(44, 42, 39, 0.07);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 4px;
-      background: linear-gradient(90deg, #2563eb, #4f46e5, #7c3aed);
+      gap: 22px;
+      animation: fadeUp 0.35s both;
     }
 
     .hero-title-row {
@@ -130,30 +142,32 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .hero-tag {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #ffffff;
+      background: var(--ink);
+      color: var(--ink-text);
       font-size: 12px;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
 
     .hero-title {
-      font-size: 24px;
+      font-size: clamp(24px, 3.2vw, 32px);
       font-weight: 800;
       color: var(--text);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
     }
 
     .hero-desc {
       font-size: 14px;
       color: var(--text-muted);
       max-width: 640px;
+      line-height: 1.65;
     }
 
     .hero-stats {
@@ -164,18 +178,18 @@
     }
 
     .stat-box {
-      min-width: 96px;
-      padding: 10px 14px;
+      min-width: 100px;
+      padding: 12px 16px;
       border-radius: 12px;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1px solid #eae5dc;
       text-align: center;
     }
 
     .stat-value {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--text);
       line-height: 1.2;
     }
 
@@ -183,19 +197,100 @@
       font-size: 11.5px;
       color: var(--text-subtle);
       font-weight: 600;
-      margin-top: 2px;
+      margin-top: 3px;
+    }
+
+    /* 年份覆盖条 */
+    .year-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.35s both;
+      animation-delay: 40ms;
+    }
+
+    .year-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    #yearStripHint {
+      font-weight: 600;
+      color: var(--text-subtle);
+      font-size: 12px;
+    }
+
+    .year-strip-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .year-dot {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #ebe7de;
+      background: #f7f5ef;
+      color: #c6c0b6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .year-dot.has {
+      background: var(--surface);
+      border-color: #d5cfc3;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .year-dot.has:hover {
+      background: var(--surface-muted);
+      border-color: #7e786e;
+      transform: translateY(-1px);
+    }
+
+    .year-dot.has.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--ink-text);
     }
 
     /* 筛选与检索栏 */
     .filter-card {
-      background: var(--surface);
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      background: rgba(253, 252, 249, 0.94);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 20px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
+      animation: fadeUp 0.35s both;
+      animation-delay: 80ms;
     }
 
     .subject-tabs {
@@ -212,7 +307,7 @@
       padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--text-muted);
       font-size: 13px;
       font-weight: 600;
@@ -222,27 +317,27 @@
     }
 
     .subject-tab:hover {
-      border-color: #93c5fd;
-      color: var(--primary);
-      background: #f8fafc;
+      border-color: var(--border-hover);
+      color: var(--text);
+      background: var(--surface);
     }
 
     .subject-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--ink-text);
     }
 
     .tab-count {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.08);
+      background: rgba(44, 42, 39, 0.07);
       color: inherit;
     }
 
     .subject-tab.active .tab-count {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(253, 252, 249, 0.2);
     }
 
     .controls-row {
@@ -252,19 +347,19 @@
       flex-wrap: wrap;
       gap: 12px;
       padding-top: 12px;
-      border-top: 1px solid #f1f5f9;
+      border-top: 1px solid var(--border);
     }
 
     .search-wrap {
       position: relative;
       flex: 1;
       min-width: 220px;
-      max-width: 420px;
+      max-width: 440px;
     }
 
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 14px;
@@ -274,39 +369,69 @@
 
     .search-input {
       width: 100%;
-      padding: 9px 34px 9px 36px;
-      border-radius: 10px;
+      padding: 9px 42px 9px 38px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
       font-size: 13.5px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-faint);
     }
 
     .search-input:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      border-color: #6b6358;
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(56, 52, 46, 0.10);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--text-subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .search-kbd.hidden {
+      display: none;
     }
 
     .clear-btn {
       position: absolute;
-      right: 8px;
+      right: 9px;
       top: 50%;
       transform: translateY(-50%);
       width: 22px;
       height: 22px;
       border: none;
       border-radius: 50%;
-      background: #e2e8f0;
+      background: var(--border-soft);
       color: var(--text-muted);
       font-size: 12px;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .clear-btn:hover {
+      background: #ded8cc;
+      color: var(--text);
     }
 
     .clear-btn.visible {
@@ -321,20 +446,33 @@
     }
 
     .select-control {
-      padding: 8px 12px;
-      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      padding: 9px 34px 9px 13px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background-color: var(--surface);
+      background-image: var(--select-arrow);
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 15px 15px;
       color: var(--text);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .select-control:hover {
+      border-color: var(--border-hover);
+      background-color: var(--bg);
     }
 
     .select-control:focus {
-      border-color: var(--primary);
+      border-color: #6b6358;
+      box-shadow: 0 0 0 3px rgba(56, 52, 46, 0.10);
     }
 
     /* 结果信息行 */
@@ -356,11 +494,13 @@
     /* 真题卡片网格 */
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 16px;
     }
 
     .viz-card {
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -368,20 +508,39 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 20px 20px 18px;
       text-decoration: none;
       color: inherit;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: fadeUp 0.35s both;
+      animation-delay: calc(var(--i, 0) * 30ms);
     }
 
     .viz-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
-      border-color: #93c5fd;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-hover);
+    }
+
+    .year-watermark {
+      position: absolute;
+      right: 14px;
+      top: 6px;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      opacity: 0.035;
+      pointer-events: none;
+      user-select: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     .card-top {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -399,43 +558,25 @@
     .year-badge {
       padding: 3px 10px;
       border-radius: 999px;
-      background: #0f172a;
-      color: #ffffff;
+      background: var(--ink);
+      color: var(--ink-text);
       font-size: 12px;
       font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    .subject-badge {
+    .subject-badge,
+    .sub-ds,
+    .sub-co,
+    .sub-os,
+    .sub-cn {
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .sub-ds {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
-
-    .sub-co {
-      background: #fffbeb;
-      color: #b45309;
-      border-color: #fde68a;
-    }
-
-    .sub-os {
-      background: #ecfdf5;
-      color: #047857;
-      border-color: #a7f3d0;
-    }
-
-    .sub-cn {
-      background: #f5f3ff;
-      color: #6d28d9;
-      border-color: #ddd6fe;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: #4d4841;
+      border: 1px solid var(--border-soft);
     }
 
     .type-meta {
@@ -444,23 +585,30 @@
       color: var(--text-subtle);
     }
 
+    .card-body {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+    }
+
     .card-title {
       font-size: 18px;
       font-weight: 800;
       color: var(--text);
       line-height: 1.35;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .card-approach {
       display: inline-block;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--indigo);
-      background: #eef2ff;
-      padding: 2px 9px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      color: #4d4841;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 9px;
     }
 
     .card-summary {
@@ -473,26 +621,28 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 11px;
     }
 
     .tag-chip {
       font-size: 11.5px;
       padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--surface-soft);
+      border-radius: 7px;
+      background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text-subtle);
       font-weight: 500;
     }
 
     .card-footer {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding-top: 12px;
-      border-top: 1px solid #f1f5f9;
+      border-top: 1px solid var(--border);
       font-size: 12.5px;
     }
 
@@ -507,15 +657,15 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: #4d4841;
     }
 
     .enter-cta {
-      color: var(--primary);
+      color: var(--text);
       font-weight: 700;
       white-space: nowrap;
       transition: transform 0.2s ease;
@@ -528,11 +678,12 @@
     /* 空状态与错误提示 */
     .state-box {
       background: var(--surface);
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed #dad4c8;
       border-radius: var(--radius);
       padding: 48px 24px;
       text-align: center;
       color: var(--text-subtle);
+      box-shadow: var(--shadow-sm);
     }
 
     .state-box h3 {
@@ -547,25 +698,27 @@
     }
 
     .reset-btn {
-      padding: 8px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: #ffffff;
+      padding: 9px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ink);
+      color: var(--ink-text);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
+      transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .reset-btn:hover {
-      background: var(--primary-hover);
+      background: var(--ink-hover);
+      transform: translateY(-1px);
     }
 
     .error-banner {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
+      background: #f8ebe9;
+      border: 1px solid #e5c7c3;
+      color: #8f3b33;
       border-radius: var(--radius);
       padding: 18px 20px;
       font-size: 14px;
@@ -574,10 +727,11 @@
     /* 页脚扩展说明 */
     .page-footer {
       margin-top: 8px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.72);
+      padding: 15px 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
       font-size: 12.5px;
       color: var(--text-subtle);
       display: flex;
@@ -589,24 +743,48 @@
 
     .page-footer code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: #e2e8f0;
-      color: #1e293b;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-size: 12px;
     }
 
     @media (max-width: 640px) {
+      .page-wrap {
+        padding: 16px 14px 44px;
+      }
+
       .hero-card {
         padding: 20px 18px;
       }
 
-      .hero-title {
-        font-size: 20px;
+      .filter-card {
+        position: static;
+        padding: 14px 16px;
       }
 
       .card-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .nav-pill:hover,
+      .year-dot.has:hover,
+      .viz-card:hover,
+      .viz-card:hover .enter-cta,
+      .reset-btn:hover {
+        transform: none !important;
       }
     }
   </style>
@@ -647,6 +825,14 @@
       </div>
     </header>
 
+    <section class="year-strip" aria-label="年份覆盖">
+      <div class="year-strip-head">
+        <span>年份覆盖</span>
+        <span id="yearStripHint"></span>
+      </div>
+      <div class="year-strip-track" id="yearStrip"></div>
+    </section>
+
     <section class="filter-card" aria-label="筛选与检索">
       <div class="subject-tabs" id="subjectTabs" role="tablist" aria-label="按科目筛选"></div>
       <div class="controls-row">
@@ -659,6 +845,7 @@
             placeholder="搜索年份、题号、真题名称、解法或知识点..."
             aria-label="搜索 408 真题可视化"
           >
+          <kbd class="search-kbd" id="searchKbd">/</kbd>
           <button type="button" id="clearSearchBtn" class="clear-btn" title="清空搜索" aria-label="清空搜索">✕</button>
         </div>
         <div class="select-group">
@@ -707,6 +894,7 @@
       const subjectTabsEl = document.getElementById('subjectTabs');
       const searchInputEl = document.getElementById('searchInput');
       const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+      const searchKbdEl = document.getElementById('searchKbd');
       const yearSelectEl = document.getElementById('yearSelect');
       const sortSelectEl = document.getElementById('sortSelect');
       const resultSummaryEl = document.getElementById('resultSummary');
@@ -714,6 +902,8 @@
       const statCountEl = document.getElementById('statCount');
       const statYearsEl = document.getElementById('statYears');
       const statSubjectsEl = document.getElementById('statSubjects');
+      const yearStripEl = document.getElementById('yearStrip');
+      const yearStripHintEl = document.getElementById('yearStripHint');
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -747,6 +937,39 @@
         }
         const subjects = new Set(rawList.map(item => item.subject).filter(Boolean));
         statSubjectsEl.textContent = String(subjects.size);
+      }
+
+      function syncYearStrip() {
+        if (!yearStripEl) return;
+        yearStripEl.querySelectorAll('.year-dot.has').forEach(btn => {
+          btn.classList.toggle('active', state.year !== 'all' && btn.dataset.year === state.year);
+        });
+      }
+
+      function renderYearStrip() {
+        if (!yearStripEl) return;
+        const yearsSet = new Set(rawList.map(item => Number(item.year)).filter(Boolean));
+        const maxYear = Math.max(2026, ...yearsSet);
+        const totalYears = maxYear - 2009 + 1;
+        let coveredCount = 0;
+        const dots = [];
+
+        for (let y = 2009; y <= maxYear; y++) {
+          const has = yearsSet.has(y);
+          if (has) coveredCount++;
+          const shortYear = String(y).slice(-2);
+          dots.push(
+            '<button type="button" class="year-dot' + (has ? ' has' : '') + '" data-year="' + y + '" title="' + y + ' 年"' + (has ? '' : ' disabled aria-disabled="true"') + '>' +
+              shortYear +
+            '</button>'
+          );
+        }
+
+        yearStripEl.innerHTML = dots.join('');
+        if (yearStripHintEl) {
+          yearStripHintEl.textContent = '已覆盖 ' + coveredCount + ' / ' + totalYears + ' 年';
+        }
+        syncYearStrip();
       }
 
       function initYearOptions() {
@@ -828,8 +1051,9 @@
           return;
         }
 
-        const cardsHtml = filtered.map(item => {
+        const cardsHtml = filtered.map((item, idx) => {
           const subClass = SUBJECT_CLASS[item.subject] || 'sub-ds';
+          const cardAccentClass = 'subj-' + subClass.slice(4);
           const tagsHtml = (item.tags || []).map(tag => '<span class="tag-chip">' + escapeHtml(tag) + '</span>').join('');
           const complexityChips = [];
           if (item.complexity && item.complexity.time) {
@@ -844,7 +1068,8 @@
           const cardHref = './' + encodeURI(item.file) + (item.query ? '?' + item.query : '');
 
           return (
-            '<a class="viz-card" href="' + escapeHtml(cardHref) + '">' +
+            '<a class="viz-card ' + cardAccentClass + '" href="' + escapeHtml(cardHref) + '" style="--i:' + idx + '">' +
+              '<span class="year-watermark" aria-hidden="true">' + escapeHtml(item.year) + '</span>' +
               '<div>' +
                 '<div class="card-top">' +
                   '<div class="badge-group">' +
@@ -853,7 +1078,7 @@
                   '</div>' +
                   '<span class="type-meta">' + escapeHtml(item.qType) + ' · ' + escapeHtml(item.score) + ' 分</span>' +
                 '</div>' +
-                '<div style="margin-top: 14px;">' +
+                '<div class="card-body">' +
                   '<h2 class="card-title">' + escapeHtml(item.title) + '</h2>' +
                   approachHtml +
                   '<p class="card-summary">' + escapeHtml(item.summary) + '</p>' +
@@ -878,8 +1103,10 @@
         state.keyword = '';
         searchInputEl.value = '';
         clearSearchBtnEl.classList.remove('visible');
+        if (searchKbdEl) searchKbdEl.classList.remove('hidden');
         yearSelectEl.value = 'all';
         sortSelectEl.value = 'year_desc';
+        syncYearStrip();
         renderSubjectTabs();
         renderCards();
       }
@@ -894,7 +1121,9 @@
 
       searchInputEl.addEventListener('input', function () {
         state.keyword = searchInputEl.value;
-        clearSearchBtnEl.classList.toggle('visible', Boolean(state.keyword));
+        const hasVal = Boolean(state.keyword);
+        clearSearchBtnEl.classList.toggle('visible', hasVal);
+        if (searchKbdEl) searchKbdEl.classList.toggle('hidden', hasVal);
         renderCards();
       });
 
@@ -902,21 +1131,50 @@
         state.keyword = '';
         searchInputEl.value = '';
         clearSearchBtnEl.classList.remove('visible');
+        if (searchKbdEl) searchKbdEl.classList.remove('hidden');
         searchInputEl.focus();
         renderCards();
       });
 
       yearSelectEl.addEventListener('change', function () {
         state.year = yearSelectEl.value;
+        syncYearStrip();
         renderCards();
       });
+
+      if (yearStripEl) {
+        yearStripEl.addEventListener('click', function (e) {
+          const btn = e.target.closest('.year-dot.has');
+          if (!btn) return;
+          const y = btn.dataset.year;
+          state.year = state.year === y ? 'all' : y;
+          yearSelectEl.value = state.year;
+          syncYearStrip();
+          renderCards();
+        });
+      }
 
       sortSelectEl.addEventListener('change', function () {
         state.sort = sortSelectEl.value;
         renderCards();
       });
 
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const active = document.activeElement;
+          const tag = active ? active.tagName.toLowerCase() : '';
+          if (tag !== 'input' && tag !== 'textarea' && !active?.isContentEditable) {
+            e.preventDefault();
+            searchInputEl.focus();
+          }
+        } else if (e.key === 'Escape' && document.activeElement === searchInputEl && searchInputEl.value) {
+          e.preventDefault();
+          clearSearchBtnEl.click();
+        }
+      });
+
       updateStats();
+      renderYearStrip();
       initYearOptions();
       renderSubjectTabs();
       renderCards();
