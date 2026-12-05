@@ -104,5 +104,19 @@ window.EXAM_408_VISUALIZATIONS = [
     tags: ['数组', '后缀最值', '双模式对比', '贪心'],
     complexity: { time: 'O(n)', space: 'O(1)' },
     file: '2025_408_calmulmax.html'
+  },
+  {
+    id: '2026-41',
+    year: 2026,
+    questionNo: 41,
+    subject: '数据结构',
+    qType: '综合应用题',
+    score: 15,
+    title: 'BST 查找与 K 差值绝对值最小的所有结点',
+    approach: '两遍中序遍历保底版 / 两遍 BST 顺藤摸瓜 O(h) 满分版',
+    summary: '在二叉排序树中查找与目标值 K 差值绝对值最小的所有结点，双模式对比中序全遍历与 BST 剪枝路径，支持自定义 K 值及对称双解/精准命中演示。',
+    tags: ['二叉排序树', 'BST 剪枝', '中序遍历', '双模式对比'],
+    complexity: { time: 'O(h)', space: 'O(1)' },
+    file: '2026_408_bst_k_vs_bst.html'
   }
 ];

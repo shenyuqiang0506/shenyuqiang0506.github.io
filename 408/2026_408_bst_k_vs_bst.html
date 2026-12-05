@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 408 真题可视化：BST 最接近 K 值的结点</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --indigo: #4f46e5;
+            --indigo-soft: #eef2ff;
+            --indigo-border: #c7d2fe;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --sky: #0284c7;
+            --sky-soft: #f0f9ff;
+            --radius: 14px;
+            --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 12px 14px 18px;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 1. 顶部控制与状态栏 */
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .topbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        .back-link:hover {
+            color: var(--indigo);
+            border-color: var(--indigo-border);
+            background: var(--indigo-soft);
+        }
+
+        .badge-year {
+            background: linear-gradient(135deg, #4f46e5, #059669);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+        }
+
+        .brand h1 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        /* 模式切换 Tab */
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-tab:hover {
+            color: var(--text);
+        }
+
+        .mode-tab.active-a {
+            background: #ffffff;
+            color: var(--amber);
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14);
+        }
+
+        .mode-tab.active-b {
+            background: #ffffff;
+            color: var(--indigo);
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+        }
+
+        .tab-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: #f1f5f9;
+        }
+
+        .active-a .tab-tag {
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .active-b .tab-tag {
+            background: var(--indigo-soft);
+            color: var(--indigo);
+        }
+
+        /* 预设 + 自定义 K + 效率对比条 */
+        .subbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 9px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .label-sm {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        button.btn {
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button.btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        button.btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.btn-preset.active {
+            background: var(--indigo);
+            color: #ffffff;
+            border-color: var(--indigo);
+        }
+
+        .k-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .k-input {
+            width: 72px;
+            padding: 5px 8px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--rose);
+            text-align: center;
+            outline: none;
+        }
+
+        .k-input:focus {
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        button.btn-indigo {
+            background: var(--indigo);
+            color: #ffffff;
+            border-color: var(--indigo);
+        }
+
+        button.btn-indigo:hover:not(:disabled) {
+            background: #4338ca;
+        }
+
+        .eff-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .eff-num {
+            font-family: "Consolas", monospace;
+            font-weight: 800;
+        }
+
+        .err-banner {
+            display: none;
+            background: var(--rose-soft);
+            color: var(--rose);
+            border: 1px solid var(--rose-border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .err-banner.show {
+            display: block;
+        }
+
+        /* 2. 主体双栏网格 */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.38fr 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1080px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* SVG BST 画布 */
+        .tree-box {
+            background: radial-gradient(circle at 50% 0%, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-height: 310px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        svg#treeSvg {
+            width: 100%;
+            height: 315px;
+            display: block;
+        }
+
+        .node-group {
+            transition: opacity 0.45s ease;
+        }
+
+        .edge-line {
+            transition: stroke 0.35s ease, opacity 0.45s ease, stroke-width 0.35s ease;
+        }
+
+        .pulse-ring {
+            animation: ringPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes ringPulse {
+            0%, 100% {
+                opacity: 0.35;
+                stroke-width: 3.5;
+            }
+            50% {
+                opacity: 0.9;
+                stroke-width: 7;
+            }
+        }
+
+        .star-pop {
+            animation: popScale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popScale {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* 数轴直觉视图 */
+        .axis-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .axis-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .axis-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .axis-sub {
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        svg#axisSvg {
+            width: 100%;
+            height: 116px;
+            display: block;
+        }
+
+        /* 右侧面板：阶段与变量监视器 */
+        .phase-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            border: 1.5px solid var(--indigo-border);
+            background: var(--indigo-soft);
+            color: var(--indigo);
+        }
+
+        .phase-banner.pass2 {
+            border-color: var(--emerald-border);
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .vars-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+
+        @media (max-width: 560px) {
+            .vars-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .var-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 6px 8px;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .var-card.hl-update {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+        }
+
+        .var-k {
+            font-family: "Consolas", monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .var-v {
+            font-family: "Consolas", monospace;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 1px;
+        }
+
+        /* 终端输出框 */
+        .terminal-box {
+            background: #0f172a;
+            color: #4ade80;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            min-height: 52px;
+        }
+
+        .term-label {
+            color: #94a3b8;
+            font-size: 10.5px;
+            margin-bottom: 2px;
+        }
+
+        /* 递归栈 / 路径轨迹区 */
+        .trace-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .trace-head {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .trace-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            min-height: 26px;
+        }
+
+        .t-chip {
+            font-family: "Consolas", monospace;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            color: #334155;
+        }
+
+        .t-chip.top {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+        }
+
+        .t-chip.matched {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #ffffff;
+        }
+
+        .t-arrow {
+            color: #94a3b8;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        /* C++ 同步高亮代码面板 */
+        .code-panel {
+            background: #0f172a;
+            color: #cbd5e1;
+            border-radius: 11px;
+            padding: 8px 0;
+            font-family: "Consolas", "Menlo", "Monaco", monospace;
+            font-size: 11.8px;
+            line-height: 1.56;
+            overflow-x: auto;
+            flex: 1;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 1px 10px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .code-line.hl-indigo {
+            background: rgba(99, 102, 241, 0.28);
+            border-left-color: #818cf8;
+            color: #ffffff;
+        }
+
+        .code-line.hl-emerald {
+            background: rgba(16, 185, 129, 0.26);
+            border-left-color: #34d399;
+            color: #ffffff;
+        }
+
+        .code-line.hl-amber {
+            background: rgba(245, 158, 11, 0.26);
+            border-left-color: #fbbf24;
+            color: #ffffff;
+        }
+
+        .code-line.hl-rose {
+            background: rgba(244, 63, 94, 0.26);
+            border-left-color: #fb7185;
+            color: #ffffff;
+        }
+
+        .ln {
+            width: 22px;
+            text-align: right;
+            color: #475569;
+            margin-right: 8px;
+            font-size: 10.5px;
+            user-select: none;
+        }
+
+        .la {
+            width: 14px;
+            font-weight: 900;
+            color: #818cf8;
+            user-select: none;
+        }
+
+        .kw {
+            color: #93c5fd;
+        }
+
+        .fn {
+            color: #fde047;
+        }
+
+        .cm {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* 3. 底部讲解与播放控制栏 */
+        .bottombar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .narration-box {
+            background: var(--indigo-soft);
+            border: 1px solid var(--indigo-border);
+            border-left: 4px solid var(--indigo);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.58;
+            transition: all 0.2s ease;
+        }
+
+        .narration-box.tone-emerald {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+            border-left-color: var(--emerald);
+        }
+
+        .narration-box.tone-amber {
+            background: var(--amber-soft);
+            border-color: var(--amber-border);
+            border-left-color: var(--amber);
+        }
+
+        .narration-box.tone-rose {
+            background: var(--rose-soft);
+            border-color: var(--rose-border);
+            border-left-color: var(--rose);
+        }
+
+        .narr-title {
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #0f172a;
+            margin-bottom: 2px;
+        }
+
+        .playback-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .play-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+
+        button.btn-play {
+            background: var(--emerald);
+            color: #ffffff;
+            border-color: var(--emerald);
+            min-width: 104px;
+            justify-content: center;
+        }
+
+        button.btn-play:hover:not(:disabled) {
+            background: #047857;
+        }
+
+        button.btn-play.playing {
+            background: var(--amber);
+            border-color: var(--amber);
+        }
+
+        .play-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .speed-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .speed-box input[type="range"] {
+            width: 82px;
+            accent-color: var(--indigo);
+            cursor: pointer;
+        }
+
+        .step-pill {
+            font-family: "Consolas", monospace;
+            font-weight: 800;
+            font-size: 12.5px;
+            color: var(--indigo);
+            background: var(--indigo-soft);
+            border: 1px solid var(--indigo-border);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- 1. 顶部控制与状态栏 -->
+    <header class="topbar">
+        <div class="topbar-row">
+            <div class="brand">
+                <a href="./index.html" class="back-link">← 返回 408 真题可视化</a>
+                <span class="badge-year">2026 408 真题</span>
+                <h1>BST 查找与 K 差值绝对值最小的所有结点</h1>
+            </div>
+
+            <div class="mode-tabs" role="tablist">
+                <button class="mode-tab active-a" id="tabModeA" data-mode="A">
+                    <span>模式 A：两遍中序遍历保底版</span>
+                    <span class="tab-tag">O(n) / O(h) · 11~13分</span>
+                </button>
+                <button class="mode-tab" id="tabModeB" data-mode="B">
+                    <span>模式 B：两遍 BST 顺藤摸瓜满分版</span>
+                    <span class="tab-tag">O(h) / O(1) · 15分满分</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="subbar">
+            <div class="preset-group">
+                <span class="label-sm">预设样例：</span>
+                <button class="btn btn-preset active" data-preset="tie">1. 对称双解平局 (K=6)</button>
+                <button class="btn btn-preset" data-preset="prune">2. 非对称单解 · 大剪枝 (K=14)</button>
+                <button class="btn btn-preset" data-preset="hit">3. 精准命中 K · 差值 0 刹车 (K=16)</button>
+            </div>
+
+            <div class="k-input-group">
+                <span class="label-sm">自定义 K：</span>
+                <input type="number" id="kInput" class="k-input" value="6" min="-50" max="100">
+                <button class="btn btn-indigo" id="btnApplyK">应用 K 值</button>
+            </div>
+
+            <div class="eff-badge" id="effBadge">
+                <span>访问对比：</span>
+                <span class="eff-num" id="effText">-</span>
+            </div>
+        </div>
+
+        <div class="err-banner" id="errBanner"></div>
+    </header>
+
+    <!-- 2. 主体双栏 -->
+    <main class="main-grid">
+        <!-- 左侧：SVG 二叉搜索树 + 数轴直觉视图 -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🌳 二叉搜索树（BST）动态演练台</div>
+                <div class="legend-row">
+                    <span class="legend-item"><span class="dot" style="background:#4f46e5"></span>当前指针</span>
+                    <span class="legend-item"><span class="dot" style="background:#059669"></span>最优匹配结点</span>
+                    <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>已剪枝（必更远）</span>
+                </div>
+            </div>
+
+            <div class="tree-box">
+                <svg id="treeSvg" viewBox="0 0 640 315"></svg>
+            </div>
+
+            <!-- 数轴直觉视图 -->
+            <div class="axis-box">
+                <div class="axis-head">
+                    <span class="axis-title">📏 数轴直觉视图（3 秒看懂“为什么被剪掉的子树必更远”）</span>
+                    <span class="axis-sub" id="axisSub">红色图钉 = K，绿色区间 = [K - minDiff, K + minDiff]</span>
+                </div>
+                <svg id="axisSvg" viewBox="0 0 640 116"></svg>
+            </div>
+        </section>
+
+        <!-- 右侧：监视器 + 递归栈/路径 + C++ 代码 -->
+        <section class="panel">
+            <div class="phase-banner" id="phaseBanner">
+                <span id="phaseText">第 1 遍：寻找最小绝对值差 minDiff</span>
+                <span id="phaseSub">Pass 1 / 2</span>
+            </div>
+
+            <div class="vars-grid">
+                <div class="var-card">
+                    <div class="var-k">目标 K</div>
+                    <div class="var-v" id="varK" style="color:var(--rose)">6</div>
+                </div>
+                <div class="var-card" id="cardMinDiff">
+                    <div class="var-k">minDiff</div>
+                    <div class="var-v" id="varMinDiff" style="color:var(--emerald)">-</div>
+                </div>
+                <div class="var-card">
+                    <div class="var-k">当前结点</div>
+                    <div class="var-v" id="varCur" style="color:var(--indigo)">-</div>
+                </div>
+                <div class="var-card">
+                    <div class="var-k">当前差值 d</div>
+                    <div class="var-v" id="varD" style="color:var(--amber)">-</div>
+                </div>
+            </div>
+
+            <!-- 模拟终端输出框 -->
+            <div class="terminal-box">
+                <div class="term-label">&gt; 模拟终端 printf 输出：</div>
+                <div id="termOutput">（等待第 1 遍求完 minDiff 后输出...）</div>
+            </div>
+
+            <!-- 模式 A 递归栈 / 模式 B 路径轨迹条 -->
+            <div class="trace-box">
+                <div class="trace-head">
+                    <span id="traceTitle">📚 递归调用栈 (Call Stack)</span>
+                    <span id="traceSub">深度 0</span>
+                </div>
+                <div class="trace-chips" id="traceChips"></div>
+            </div>
+
+            <!-- 同步高亮 C++ 代码面板 -->
+            <div class="code-panel" id="codePanel"></div>
+        </section>
+    </main>
+
+    <!-- 3. 底部讲解与播放控制栏 -->
+    <footer class="bottombar">
+        <div class="narration-box" id="narrationBox">
+            <div class="narr-title" id="narrTitle">准备就绪</div>
+            <div id="narrDesc">点击「下一步」或按键盘右方向键 → 开始演练。</div>
+        </div>
+
+        <div class="playback-row">
+            <div class="play-btns">
+                <button class="btn" id="btnReset">↺ 重置</button>
+                <button class="btn" id="btnPrev">⬅ 上一步</button>
+                <button class="btn btn-play" id="btnPlay">▶ 自动播放</button>
+                <button class="btn btn-indigo" id="btnNext">下一步 ➡</button>
+            </div>
+
+            <div class="play-right">
+                <span>⌨ 快捷键：Space 播放/暂停 · ←/→ 步进</span>
+                <div class="speed-box">
+                    <span>倍速</span>
+                    <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.5" value="1">
+                    <strong id="speedLabel" style="color:#0f172a;min-width:30px;">1.0x</strong>
+                </div>
+                <span class="step-pill" id="stepPill">第 1 / 1 步</span>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    (function () {
+        // ==========================================
+        // 预设测试用例
+        // ==========================================
+        const PRESETS = {
+            tie: {name: '对称双解平局', vals: [10, 5, 16, 3, 7, 13, 20], k: 6},
+            prune: {name: '非对称单解 · 大剪枝', vals: [20, 10, 30, 5, 15, 25, 40, 12, 18], k: 14},
+            hit: {name: '精准命中 K · 差值 0 刹车', vals: [10, 5, 16, 3, 7, 13, 20], k: 16}
+        };
+
+        // ==========================================
+        // 模式 A & 模式 B 标准考场 C++ 代码
+        // ==========================================
+        const CODE_A = [
+            {
+                n: 1,
+                h: '<span class="kw">int</span> minDiff;  <span class="cm">// 全局变量，记录与 K 之差的最小绝对值</span>'
+            },
+            {
+                n: 2,
+                h: '<span class="kw">void</span> <span class="fn">FindMinDiff</span>(BSTNode *T, <span class="kw">int</span> K) {'
+            },
+            {n: 3, h: '    <span class="kw">if</span> (T == NULL) <span class="kw">return</span>;'},
+            {n: 4, h: '    <span class="fn">FindMinDiff</span>(T-&gt;left, K);'},
+            {n: 5, h: '    <span class="kw">int</span> d = <span class="fn">abs</span>(T-&gt;data - K);'},
+            {
+                n: 6,
+                h: '    <span class="kw">if</span> (d &lt; minDiff) minDiff = d;  <span class="cm">// 刷新最小绝对值差</span>'
+            },
+            {n: 7, h: '    <span class="fn">FindMinDiff</span>(T-&gt;right, K);'},
+            {n: 8, h: '}'},
+            {
+                n: 9,
+                h: '<span class="kw">void</span> <span class="fn">PrintNodes</span>(BSTNode *T, <span class="kw">int</span> K) {'
+            },
+            {n: 10, h: '    <span class="kw">if</span> (T == NULL) <span class="kw">return</span>;'},
+            {n: 11, h: '    <span class="fn">PrintNodes</span>(T-&gt;left, K);'},
+            {
+                n: 12,
+                h: '    <span class="kw">if</span> (<span class="fn">abs</span>(T-&gt;data - K) == minDiff) <span class="fn">printf</span>(<span class="cm">"%d "</span>, T-&gt;data);'
+            },
+            {n: 13, h: '    <span class="fn">PrintNodes</span>(T-&gt;right, K);'},
+            {n: 14, h: '}'},
+            {
+                n: 15,
+                h: '<span class="kw">void</span> <span class="fn">FindClosest</span>(BSTNode *T, <span class="kw">int</span> K) {'
+            },
+            {n: 16, h: '    <span class="kw">if</span> (T == NULL) <span class="kw">return</span>;'},
+            {
+                n: 17,
+                h: '    minDiff = <span class="fn">abs</span>(T-&gt;data - K); <span class="fn">FindMinDiff</span>(T, K);'
+            },
+            {
+                n: 18,
+                h: '    <span class="fn">printf</span>(<span class="cm">"最小绝对值差:%d\\n结点:"</span>, minDiff); <span class="fn">PrintNodes</span>(T, K);'
+            },
+            {n: 19, h: '}'}
+        ];
+
+        const CODE_B = [
+            {
+                n: 1,
+                h: '<span class="kw">void</span> <span class="fn">FindClosest_BST</span>(BSTNode *T, <span class="kw">int</span> K) {'
+            },
+            {n: 2, h: '    <span class="kw">if</span> (T == NULL) <span class="kw">return</span>;'},
+            {n: 3, h: '    <span class="kw">int</span> minDiff = <span class="fn">abs</span>(T-&gt;data - K);'},
+            {n: 4, h: '    BSTNode *p = T;'},
+            {
+                n: 5,
+                h: '    <span class="kw">while</span> (p != NULL) {               <span class="cm">// 第 1 遍：顺藤摸瓜求 minDiff</span>'
+            },
+            {n: 6, h: '        <span class="kw">int</span> d = <span class="fn">abs</span>(p-&gt;data - K);'},
+            {n: 7, h: '        <span class="kw">if</span> (d &lt; minDiff) minDiff = d;'},
+            {
+                n: 8,
+                h: '        <span class="kw">if</span> (K &lt; p-&gt;data) p = p-&gt;left;       <span class="cm">// 剪掉右子树（必更远）</span>'
+            },
+            {
+                n: 9,
+                h: '        <span class="kw">else if</span> (K &gt; p-&gt;data) p = p-&gt;right; <span class="cm">// 剪掉左子树（必更远）</span>'
+            },
+            {
+                n: 10,
+                h: '        <span class="kw">else break</span>;                         <span class="cm">// 精准命中 K，差值 0 刹车！</span>'
+            },
+            {n: 11, h: '    }'},
+            {
+                n: 12,
+                h: '    <span class="fn">printf</span>(<span class="cm">"最小绝对值差:%d\\n结点:"</span>, minDiff);'
+            },
+            {n: 13, h: '    p = T;'},
+            {
+                n: 14,
+                h: '    <span class="kw">while</span> (p != NULL) {               <span class="cm">// 第 2 遍：走同一条路输出答案</span>'
+            },
+            {
+                n: 15,
+                h: '        <span class="kw">if</span> (<span class="fn">abs</span>(p-&gt;data - K) == minDiff) <span class="fn">printf</span>(<span class="cm">"%d "</span>, p-&gt;data);'
+            },
+            {n: 16, h: '        <span class="kw">if</span> (K &lt; p-&gt;data) p = p-&gt;left;'},
+            {n: 17, h: '        <span class="kw">else if</span> (K &gt; p-&gt;data) p = p-&gt;right;'},
+            {n: 18, h: '        <span class="kw">else break</span>;'},
+            {n: 19, h: '    }'},
+            {n: 20, h: '}'}
+        ];
+
+        // ==========================================
+        // 状态管理
+        // ==========================================
+        let mode = 'A';
+        let currentPreset = 'tie';
+        let targetK = PRESETS.tie.k;
+        let treeRoot = null;
+        let allNodes = [];
+        let nodeMap = {};
+        let steps = [];
+        let stepIdx = 0;
+        let otherModeTotalVisits = 0;
+        let thisModeTotalVisits = 0;
+        let isPlaying = false;
+        let timer = null;
+
+        // DOM 引用
+        const tabModeA = document.getElementById('tabModeA');
+        const tabModeB = document.getElementById('tabModeB');
+        const kInput = document.getElementById('kInput');
+        const btnApplyK = document.getElementById('btnApplyK');
+        const errBanner = document.getElementById('errBanner');
+        const effText = document.getElementById('effText');
+        const treeSvg = document.getElementById('treeSvg');
+        const axisSvg = document.getElementById('axisSvg');
+        const phaseBanner = document.getElementById('phaseBanner');
+        const phaseText = document.getElementById('phaseText');
+        const phaseSub = document.getElementById('phaseSub');
+        const varK = document.getElementById('varK');
+        const cardMinDiff = document.getElementById('cardMinDiff');
+        const varMinDiff = document.getElementById('varMinDiff');
+        const varCur = document.getElementById('varCur');
+        const varD = document.getElementById('varD');
+        const termOutput = document.getElementById('termOutput');
+        const traceTitle = document.getElementById('traceTitle');
+        const traceSub = document.getElementById('traceSub');
+        const traceChips = document.getElementById('traceChips');
+        const codePanel = document.getElementById('codePanel');
+        const narrationBox = document.getElementById('narrationBox');
+        const narrTitle = document.getElementById('narrTitle');
+        const narrDesc = document.getElementById('narrDesc');
+        const btnReset = document.getElementById('btnReset');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnPlay = document.getElementById('btnPlay');
+        const btnNext = document.getElementById('btnNext');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedLabel = document.getElementById('speedLabel');
+        const stepPill = document.getElementById('stepPill');
+
+        // ==========================================
+        // 构建 BST 与自动防重叠坐标布局
+        // ==========================================
+        function buildBST(vals) {
+            let idSeq = 0;
+            let root = null;
+
+            function insert(node, v, parentId) {
+                if (!node) {
+                    return {id: idSeq++, data: v, left: null, right: null, parentId, depth: 0, x: 0, y: 0};
+                }
+                if (v < node.data) node.left = insert(node.left, v, node.id);
+                else if (v > node.data) node.right = insert(node.right, v, node.id);
+                return node;
+            }
+
+            vals.forEach(v => {
+                root = insert(root, v, null);
+            });
+
+            // 中序分配 x 坐标，深度分配 y 坐标（保证严格满足 BST 左右有序且零重叠）
+            const list = [];
+            let maxDepth = 0;
+
+            function inorderLayout(n, d) {
+                if (!n) return;
+                n.depth = d;
+                if (d > maxDepth) maxDepth = d;
+                inorderLayout(n.left, d + 1);
+                list.push(n);
+                inorderLayout(n.right, d + 1);
+            }
+
+            inorderLayout(root, 0);
+
+            const padX = 52;
+            const usableW = 640 - padX * 2;
+            const stepX = list.length > 1 ? usableW / (list.length - 1) : 0;
+            const padY = 44;
+            const usableH = 225;
+            const stepY = maxDepth > 0 ? usableH / maxDepth : 0;
+
+            const map = {};
+            list.forEach((n, idx) => {
+                n.x = Math.round(padX + idx * stepX);
+                n.y = Math.round(padY + n.depth * stepY);
+                map[n.id] = n;
+            });
+
+            return {root, list, map};
+        }
+
+        function collectSubtreeIds(node, set) {
+            if (!node) return;
+            set.add(node.id);
+            collectSubtreeIds(node.left, set);
+            collectSubtreeIds(node.right, set);
+        }
+
+        // ==========================================
+        // 生成模式 A（两遍中序遍历）步骤序列
+        // ==========================================
+        function generateStepsA(root, K) {
+            const out = [];
+            let minDiff = Math.abs(root.data - K);
+            let visitedCount = 0;
+            const diffBadges = {}; // nodeId -> d
+            const matchedIds = new Set();
+            const printedVals = [];
+            const stack = [];
+
+            const snap = (cfg) => out.push({
+                mode: 'A',
+                pass: cfg.pass || 1,
+                activeId: cfg.activeId !== undefined ? cfg.activeId : null,
+                minDiff: cfg.minDiff !== undefined ? cfg.minDiff : minDiff,
+                minDiffUpdated: !!cfg.minDiffUpdated,
+                curD: cfg.curD !== undefined ? cfg.curD : null,
+                visitedCount,
+                diffBadges: {...diffBadges},
+                matchedIds: new Set(matchedIds),
+                prunedIds: new Set(),
+                pruneLabel: null,
+                prunedLeftOf: null,
+                prunedRightOf: null,
+                stack: stack.map(x => ({...x})),
+                pathIds: [],
+                printedHeader: !!cfg.printedHeader,
+                printedVals: [...printedVals],
+                line: cfg.line,
+                lineCls: cfg.lineCls || 'hl-indigo',
+                tone: cfg.tone || 'indigo',
+                title: cfg.title,
+                desc: cfg.desc
+            });
+
+            snap({
+                pass: 1, activeId: root.id, line: 17, lineCls: 'hl-indigo', tone: 'indigo',
+                title: `初始化 minDiff = |${root.data} - ${K}| = ${minDiff}，准备第 1 遍中序遍历`,
+                desc: `你的思路稳扎稳打：先用根结点差值初始化全局 minDiff（免背 INT_MAX），再调用 FindMinDiff(T, K) 中序走遍整棵树找出最小绝对值差。`
+            });
+
+            function pass1(n) {
+                if (!n) return;
+                stack.push({id: n.id, data: n.data, tag: '查左'});
+                pass1(n.left);
+
+                visitedCount++;
+                const d = Math.abs(n.data - K);
+                diffBadges[n.id] = d;
+                stack[stack.length - 1].tag = '算差值';
+
+                if (d < minDiff) {
+                    const old = minDiff;
+                    minDiff = d;
+                    snap({
+                        pass: 1, activeId: n.id, curD: d, minDiffUpdated: true,
+                        line: 6, lineCls: 'hl-emerald', tone: 'emerald',
+                        title: `第 1 遍中序访问 ${n.data}：|${n.data} - ${K}| = ${d} < ${old}，刷新 minDiff = ${d}！`,
+                        desc: `发现更接近 K=${K} 的结点 ${n.data}（距离仅 ${d}），立刻将全局临时变量 minDiff 从 ${old} 更新为 ${d}。`
+                    });
+                } else {
+                    snap({
+                        pass: 1, activeId: n.id, curD: d,
+                        line: 5, lineCls: 'hl-amber', tone: 'amber',
+                        title: `第 1 遍中序访问 ${n.data}：|${n.data} - ${K}| = ${d}（minDiff 保持 ${minDiff}）`,
+                        desc: `当前结点 ${n.data} 与 K=${K} 的距离为 ${d}，没有打破当前记录 minDiff = ${minDiff}，继续中序遍历下一个结点。`
+                    });
+                }
+
+                stack[stack.length - 1].tag = '查右';
+                pass1(n.right);
+                stack.pop();
+            }
+
+            pass1(root);
+
+            snap({
+                pass: 2, activeId: null, printedHeader: true,
+                line: 18, lineCls: 'hl-emerald', tone: 'emerald',
+                title: `第 1 遍结束！确定全局最小差值 minDiff = ${minDiff}，开启第 2 遍输出`,
+                desc: `先向终端输出最小绝对值差 ${minDiff}，接着调用 PrintNodes(T, K) 再中序扫一遍树，把所有距离等于 ${minDiff} 的结点全部打印出来（防止漏掉对称双解）。`
+            });
+
+            function pass2(n) {
+                if (!n) return;
+                stack.push({id: n.id, data: n.data, tag: '查左'});
+                pass2(n.left);
+
+                visitedCount++;
+                const d = Math.abs(n.data - K);
+                stack[stack.length - 1].tag = '核对';
+
+                if (d === minDiff) {
+                    matchedIds.add(n.id);
+                    printedVals.push(n.data);
+                    snap({
+                        pass: 2, activeId: n.id, curD: d, printedHeader: true,
+                        line: 12, lineCls: 'hl-emerald', tone: 'emerald',
+                        title: `第 2 遍命中！|${n.data} - ${K}| = ${d} == minDiff(${minDiff}) → 输出 ${n.data} ★`,
+                        desc: `结点 ${n.data} 精准命中最小绝对值差 ${minDiff}！立刻打印关键字 ${n.data} 到终端，并点亮翠绿色星标。`
+                    });
+                } else {
+                    snap({
+                        pass: 2, activeId: n.id, curD: d, printedHeader: true,
+                        line: 12, lineCls: 'hl-indigo', tone: 'indigo',
+                        title: `第 2 遍检查 ${n.data}：|${n.data} - ${K}| = ${d} != ${minDiff}，跳过`,
+                        desc: `距离 ${d} 大于最小差值 ${minDiff}，不输出，继续中序遍历剩余结点。`
+                    });
+                }
+
+                stack[stack.length - 1].tag = '查右';
+                pass2(n.right);
+                stack.pop();
+            }
+
+            pass2(root);
+
+            snap({
+                pass: 2, activeId: null, printedHeader: true,
+                line: 19, lineCls: 'hl-emerald', tone: 'emerald',
+                title: `🎉 模式 A 完成！输出最小差值 ${minDiff}，结点：[${printedVals.join(', ')}]`,
+                desc: `两遍中序遍历共访问结点 ${visitedCount} 次（时间 O(n)，空间 O(h)），思路直观零出错。可以切到顶部「模式 B」看看利用 BST 性质如何大刀阔斧剪枝！`
+            });
+
+            return {steps: out, totalVisits: visitedCount};
+        }
+
+        // ==========================================
+        // 生成模式 B（两遍 BST 顺藤摸瓜）步骤序列
+        // ==========================================
+        function generateStepsB(root, K) {
+            const out = [];
+            let minDiff = Math.abs(root.data - K);
+            let visitedCount = 0;
+            const diffBadges = {};
+            const matchedIds = new Set();
+            const prunedIds = new Set();
+            let prunedLeftOf = null;  // 剪掉 < x 的所有数（即左子树）
+            let prunedRightOf = null; // 剪掉 > x 的所有数（即右子树）
+            const pathIds = [];
+            const printedVals = [];
+
+            const snap = (cfg) => out.push({
+                mode: 'B',
+                pass: cfg.pass || 1,
+                activeId: cfg.activeId !== undefined ? cfg.activeId : null,
+                minDiff: cfg.minDiff !== undefined ? cfg.minDiff : minDiff,
+                minDiffUpdated: !!cfg.minDiffUpdated,
+                curD: cfg.curD !== undefined ? cfg.curD : null,
+                visitedCount,
+                diffBadges: {...diffBadges},
+                matchedIds: new Set(matchedIds),
+                prunedIds: new Set(prunedIds),
+                pruneLabel: cfg.pruneLabel || null,
+                prunedLeftOf,
+                prunedRightOf,
+                stack: [],
+                pathIds: [...pathIds],
+                printedHeader: !!cfg.printedHeader,
+                printedVals: [...printedVals],
+                line: cfg.line,
+                lineCls: cfg.lineCls || 'hl-indigo',
+                tone: cfg.tone || 'indigo',
+                title: cfg.title,
+                desc: cfg.desc
+            });
+
+            snap({
+                pass: 1, activeId: root.id, line: 3, lineCls: 'hl-indigo', tone: 'indigo',
+                title: `初始化 minDiff = |${root.data} - ${K}| = ${minDiff}，指针 p 指向根结点 ${root.data}`,
+                desc: `不用写递归！利用 BST “左小右大”的性质，让指针 p 像二分查找一样顺着查找 K=${K} 的单行道往下走，一路直接剪掉不可能更近的整棵子树！`
+            });
+
+            // 第 1 遍 while (p != NULL)
+            let p = root;
+            while (p !== null) {
+                visitedCount++;
+                pathIds.push(p.id);
+                const d = Math.abs(p.data - K);
+                diffBadges[p.id] = d;
+
+                if (d < minDiff) {
+                    const old = minDiff;
+                    minDiff = d;
+                    snap({
+                        pass: 1, activeId: p.id, curD: d, minDiffUpdated: true,
+                        line: 7, lineCls: 'hl-emerald', tone: 'emerald',
+                        title: `p 来到 ${p.data}：|${p.data} - ${K}| = ${d} < ${old}，刷新 minDiff = ${d}！`,
+                        desc: `在查找路径上发现更近的结点 ${p.data}，将 minDiff 更新为 ${d}。`
+                    });
+                } else {
+                    snap({
+                        pass: 1, activeId: p.id, curD: d,
+                        line: 6, lineCls: 'hl-indigo', tone: 'indigo',
+                        title: `p 来到 ${p.data}：计算差值 |${p.data} - ${K}| = ${d}（当前 minDiff = ${minDiff}）`,
+                        desc: `检查当前结点 ${p.data} 与目标 K=${K} 的距离 d = ${d}，接下来决定往左走、往右走还是直接刹车。`
+                    });
+                }
+
+                if (K < p.data) {
+                    let prunedCount = 0;
+                    let labelNode = p.right;
+                    if (p.right) {
+                        const before = prunedIds.size;
+                        collectSubtreeIds(p.right, prunedIds);
+                        prunedCount = prunedIds.size - before;
+                    }
+                    prunedRightOf = (prunedRightOf === null) ? p.data : Math.min(prunedRightOf, p.data);
+                    snap({
+                        pass: 1, activeId: p.id, curD: d,
+                        pruneLabel: labelNode ? {x: labelNode.x, y: labelNode.y, text: '✂ 剪枝：必更远'} : null,
+                        line: 8, lineCls: 'hl-amber', tone: 'amber',
+                        title: `K(${K}) < ${p.data} → 往左走！直接剪掉整个右子树${prunedCount ? `（省去 ${prunedCount} 个结点）` : ''}`,
+                        desc: `看下方数轴灰色斜纹区：因为 K=${K} 在 ${p.data} 左边，右子树所有数都比 ${p.data} 更大，离 K 只会更远，绝对不可能有更优解！直接 p = p->left。`
+                    });
+                    p = p.left;
+                } else if (K > p.data) {
+                    let prunedCount = 0;
+                    let labelNode = p.left;
+                    if (p.left) {
+                        const before = prunedIds.size;
+                        collectSubtreeIds(p.left, prunedIds);
+                        prunedCount = prunedIds.size - before;
+                    }
+                    prunedLeftOf = (prunedLeftOf === null) ? p.data : Math.max(prunedLeftOf, p.data);
+                    snap({
+                        pass: 1, activeId: p.id, curD: d,
+                        pruneLabel: labelNode ? {x: labelNode.x, y: labelNode.y, text: '✂ 剪枝：必更远'} : null,
+                        line: 9, lineCls: 'hl-amber', tone: 'amber',
+                        title: `K(${K}) > ${p.data} → 往右走！直接剪掉整个左子树${prunedCount ? `（省去 ${prunedCount} 个结点）` : ''}`,
+                        desc: `看下方数轴灰色斜纹区：因为 K=${K} 在 ${p.data} 右边，左子树所有数都比 ${p.data} 更小，离 K 只会更远！直接 p = p->right。`
+                    });
+                    p = p.right;
+                } else {
+                    // K == p.data，差值 0 刹车！
+                    if (p.left) collectSubtreeIds(p.left, prunedIds);
+                    if (p.right) collectSubtreeIds(p.right, prunedIds);
+                    snap({
+                        pass: 1, activeId: p.id, curD: 0,
+                        line: 10, lineCls: 'hl-rose', tone: 'rose',
+                        title: `🛑 精准命中 K = ${K}！差值已是 0（绝对最小），立即 break 提前刹车！`,
+                        desc: `不可能再有比 0 更小的绝对值差了，左右子树全部不用看，直接跳出第 1 遍循环！`
+                    });
+                    break;
+                }
+            }
+
+            snap({
+                pass: 2, activeId: root.id, printedHeader: true,
+                line: 12, lineCls: 'hl-emerald', tone: 'emerald',
+                title: `第 1 遍结束！minDiff = ${minDiff}，p 重回根结点走同一条单行道输出答案`,
+                desc: `重要结论：哪怕存在对称双解（例如 K=6 时的 5 和 7），所有最优结点也必然全部躺在这条查找路径上！现在 p = T 再走一遍即可。`
+            });
+
+            // 第 2 遍 while (p != NULL)
+            p = root;
+            while (p !== null) {
+                visitedCount++;
+                const d = Math.abs(p.data - K);
+                if (d === minDiff) {
+                    matchedIds.add(p.id);
+                    printedVals.push(p.data);
+                    snap({
+                        pass: 2, activeId: p.id, curD: d, printedHeader: true,
+                        line: 15, lineCls: 'hl-emerald', tone: 'emerald',
+                        title: `第 2 遍命中！p = ${p.data}，|${p.data} - ${K}| = ${d} == minDiff(${minDiff}) → 输出 ${p.data} ★`,
+                        desc: `沿着同一条查找路径精准捕获最优结点 ${p.data}，输出到终端！`
+                    });
+                } else {
+                    snap({
+                        pass: 2, activeId: p.id, curD: d, printedHeader: true,
+                        line: 15, lineCls: 'hl-indigo', tone: 'indigo',
+                        title: `第 2 遍经过 ${p.data}：|${p.data} - ${K}| = ${d} != ${minDiff}，继续沿路径前行`,
+                        desc: `结点 ${p.data} 不是最优解，按同样方向继续往下走。`
+                    });
+                }
+
+                if (K < p.data) p = p.left;
+                else if (K > p.data) p = p.right;
+                else break;
+            }
+
+            snap({
+                pass: 2, activeId: null, printedHeader: true,
+                line: 20, lineCls: 'hl-emerald', tone: 'emerald',
+                title: `🏆 模式 B 满分完成！输出最小差值 ${minDiff}，结点：[${printedVals.join(', ')}]`,
+                desc: `全程无递归、仅访问结点 ${visitedCount} 次！时间复杂度 O(h)，空间复杂度 O(1)，稳稳拿下 2026 真题 15 分满分！`
+            });
+
+            return {steps: out, totalVisits: visitedCount};
+        }
+
+        // ==========================================
+        // 渲染 SVG 二叉搜索树
+        // ==========================================
+        function renderTree(st) {
+            const R = 21;
+            let svg = '';
+
+            // 1. 连线
+            allNodes.forEach(n => {
+                if (n.parentId === null) return;
+                const p = nodeMap[n.parentId];
+                const isPruned = st.prunedIds.has(n.id) || st.prunedIds.has(p.id);
+                const onPath = st.mode === 'B' && st.pathIds.includes(n.id) && st.pathIds.includes(p.id);
+                const stroke = isPruned ? '#cbd5e1' : (onPath ? '#6366f1' : '#94a3b8');
+                const sw = onPath ? 3.4 : 2;
+                const op = isPruned ? 0.35 : 1;
+                const dash = isPruned ? '5,4' : '';
+                svg += `<line class="edge-line" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}"
+        stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" opacity="${op}" />`;
+            });
+
+            // 2. 结点圆圈 + 指针标记 + |x-K|=d 徽章
+            allNodes.forEach(n => {
+                const isAct = st.activeId === n.id;
+                const isMatch = st.matchedIds.has(n.id);
+                const isPruned = st.prunedIds.has(n.id);
+                const hasBadge = st.diffBadges[n.id] !== undefined;
+
+                let fill = '#ffffff', stroke = '#475569', textCol = '#0f172a';
+                if (isMatch) {
+                    fill = '#dcfce7';
+                    stroke = '#059669';
+                    textCol = '#065f46';
+                } else if (isAct) {
+                    fill = '#eef2ff';
+                    stroke = '#4f46e5';
+                    textCol = '#312e81';
+                } else if (isPruned) {
+                    fill = '#f1f5f9';
+                    stroke = '#cbd5e1';
+                    textCol = '#94a3b8';
+                } else if (hasBadge) {
+                    fill = '#f8fafc';
+                    stroke = '#6366f1';
+                    textCol = '#1e293b';
+                }
+
+                svg += `<g class="node-group" opacity="${isPruned ? 0.36 : 1}">`;
+
+                if (isAct) {
+                    svg += `<circle cx="${n.x}" cy="${n.y}" r="${R + 6}" fill="none" stroke="#4f46e5" class="pulse-ring" />`;
+                }
+
+                svg += `
+        <circle cx="${n.x}" cy="${n.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${isAct || isMatch ? 3 : 2.2}" />
+        <text x="${n.x}" y="${n.y + 1}" text-anchor="middle" dominant-baseline="central"
+              font-family="Consolas,monospace" font-size="14.5" font-weight="800" fill="${textCol}">${n.data}</text>
+      `;
+
+                // 当前指针标记 T / p
+                if (isAct) {
+                    const ptrText = st.mode === 'A' ? 'T' : 'p';
+                    svg += `
+          <rect x="${n.x - 15}" y="${n.y - R - 23}" width="30" height="18" rx="9" fill="#4f46e5" />
+          <text x="${n.x}" y="${n.y - R - 13.5}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="11" font-weight="800" fill="#ffffff">${ptrText}</text>
+        `;
+                }
+
+                // 匹配星标 ★
+                if (isMatch) {
+                    svg += `
+          <g class="star-pop" style="transform-origin:${n.x + 17}px ${n.y - 17}px">
+            <circle cx="${n.x + 17}" cy="${n.y - 17}" r="10" fill="#059669" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${n.x + 17}" y="${n.y - 16.5}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#ffffff">★</text>
+          </g>
+        `;
+                }
+
+                // |x-K|=d 小徽章
+                if (hasBadge && !isPruned) {
+                    const dVal = st.diffBadges[n.id];
+                    const bBg = isMatch ? '#059669' : (dVal === st.minDiff ? '#eef2ff' : '#f1f5f9');
+                    const bBd = isMatch ? '#047857' : (dVal === st.minDiff ? '#6366f1' : '#cbd5e1');
+                    const bTc = isMatch ? '#ffffff' : (dVal === st.minDiff ? '#4338ca' : '#475569');
+                    svg += `
+          <rect x="${n.x - 24}" y="${n.y + R + 4}" width="48" height="16" rx="8" fill="${bBg}" stroke="${bBd}" stroke-width="1.2" />
+          <text x="${n.x}" y="${n.y + R + 12.5}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="10" font-weight="800" fill="${bTc}">d=${dVal}</text>
+        `;
+                }
+
+                svg += `</g>`;
+            });
+
+            // 3. 模式 B 剪枝浮动提示标签
+            if (st.pruneLabel) {
+                const pl = st.pruneLabel;
+                const lx = Math.max(66, Math.min(574, pl.x));
+                const ly = Math.max(22, pl.y - 26);
+                svg += `
+        <g class="star-pop">
+          <rect x="${lx - 54}" y="${ly - 11}" width="108" height="22" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
+          <text x="${lx}" y="${ly + 0.5}" text-anchor="middle" dominant-baseline="central"
+                font-size="11" font-weight="800" fill="#b45309">${pl.text}</text>
+        </g>
+      `;
+            }
+
+            treeSvg.innerHTML = svg;
+        }
+
+        // ==========================================
+        // 渲染数轴直觉视图
+        // ==========================================
+        function renderAxis(st) {
+            const vals = allNodes.map(n => n.data);
+            const minV = Math.min(...vals, targetK) - 3;
+            const maxV = Math.max(...vals, targetK) + 3;
+            const padL = 36, padR = 36, w = 640 - padL - padR;
+            const toX = v => padL + ((v - minV) / (maxV - minV)) * w;
+            const yAxis = 66;
+
+            let svg = `
+      <defs>
+        <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2" opacity="0.45" />
+        </pattern>
+      </defs>
+    `;
+
+            // 1. 模式 B 剪枝斜纹区域
+            if (st.mode === 'B') {
+                if (st.prunedLeftOf !== null) {
+                    const xEnd = toX(st.prunedLeftOf);
+                    svg += `<rect x="${padL - 10}" y="${yAxis - 18}" width="${Math.max(0, xEnd - (padL - 10))}" height="36" fill="url(#hatch)" rx="6" />`;
+                }
+                if (st.prunedRightOf !== null) {
+                    const xStart = toX(st.prunedRightOf);
+                    svg += `<rect x="${xStart}" y="${yAxis - 18}" width="${Math.max(0, (640 - padR + 10) - xStart)}" height="36" fill="url(#hatch)" rx="6" />`;
+                }
+            }
+
+            // 2. 当前 minDiff 半径范围 [K - minDiff, K + minDiff]
+            if (st.minDiff !== null) {
+                const xL = Math.max(padL - 10, toX(targetK - st.minDiff));
+                const xR = Math.min(640 - padR + 10, toX(targetK + st.minDiff));
+                svg += `<rect x="${xL}" y="${yAxis - 14}" width="${Math.max(4, xR - xL)}" height="28" fill="#10b981" opacity="0.16" stroke="#059669" stroke-width="1.2" stroke-dasharray="3,2" rx="6" />`;
+            }
+
+            // 3. 水平主数轴线
+            svg += `<line x1="${padL - 12}" y1="${yAxis}" x2="${640 - padR + 12}" y2="${yAxis}" stroke="#475569" stroke-width="2" />`;
+
+            // 4. 当前检查结点与 K 之间的距离括号 d
+            if (st.activeId !== null) {
+                const actNode = nodeMap[st.activeId];
+                if (actNode) {
+                    const x1 = toX(actNode.data);
+                    const x2 = toX(targetK);
+                    const xm = (x1 + x2) / 2;
+                    const d = Math.abs(actNode.data - targetK);
+                    svg += `
+          <path d="M ${x1} ${yAxis - 16} L ${x1} ${yAxis - 30} L ${x2} ${yAxis - 30} L ${x2} ${yAxis - 16}"
+                fill="none" stroke="#4f46e5" stroke-width="2" />
+          <rect x="${xm - 22}" y="${yAxis - 44}" width="44" height="16" rx="8" fill="#4f46e5" />
+          <text x="${xm}" y="${yAxis - 35.5}" text-anchor="middle" dominant-baseline="central"
+                font-family="Consolas,monospace" font-size="10.5" font-weight="800" fill="#ffffff">d=${d}</text>
+        `;
+                }
+            }
+
+            // 5. 树中所有关键字刻度点
+            allNodes.forEach(n => {
+                const x = toX(n.data);
+                const isAct = st.activeId === n.id;
+                const isMatch = st.matchedIds.has(n.id);
+                const isPruned = st.prunedIds.has(n.id);
+                const col = isMatch ? '#059669' : (isAct ? '#4f46e5' : (isPruned ? '#cbd5e1' : '#334155'));
+                const r = isAct || isMatch ? 6.5 : 5;
+                svg += `
+        <circle cx="${x}" cy="${yAxis}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${x}" y="${yAxis + 21}" text-anchor="middle"
+              font-family="Consolas,monospace" font-size="11.5" font-weight="${isAct || isMatch ? 800 : 700}"
+              fill="${isPruned ? '#94a3b8' : col}">${n.data}</text>
+      `;
+            });
+
+            // 6. 红色图钉标出 K
+            const xK = toX(targetK);
+            svg += `
+      <line x1="${xK}" y1="${yAxis - 22}" x2="${xK}" y2="${yAxis + 12}" stroke="#e11d48" stroke-width="2.4" />
+      <circle cx="${xK}" cy="${yAxis - 22}" r="6" fill="#e11d48" stroke="#ffffff" stroke-width="1.5" />
+      <rect x="${xK - 20}" y="${yAxis + 28}" width="40" height="17" rx="8.5" fill="#e11d48" />
+      <text x="${xK}" y="${yAxis + 37}" text-anchor="middle" dominant-baseline="central"
+            font-family="Consolas,monospace" font-size="10.5" font-weight="800" fill="#ffffff">K=${targetK}</text>
+    `;
+
+            axisSvg.innerHTML = svg;
+        }
+
+        // ==========================================
+        // 渲染右侧面板 & 底部旁白
+        // ==========================================
+        function renderRightAndBottom(st) {
+            // 效率对比徽章
+            const otherName = mode === 'A' ? '模式 B' : '模式 A';
+            effText.innerHTML = `本模式已访 <span style="color:var(--indigo)">${st.visitedCount}</span> / ${thisModeTotalVisits} 次 · ${otherName}总计 <span style="color:var(--emerald)">${otherModeTotalVisits}</span> 次`;
+
+            // 阶段横幅
+            if (st.pass === 1) {
+                phaseBanner.className = 'phase-banner';
+                phaseText.textContent = mode === 'A' ? '第 1 遍：中序遍历寻找最小差值 minDiff' : '第 1 遍：BST 顺藤摸瓜求 minDiff';
+                phaseSub.textContent = 'Pass 1 / 2';
+            } else {
+                phaseBanner.className = 'phase-banner pass2';
+                phaseText.textContent = mode === 'A' ? '第 2 遍：中序遍历输出所有最接近结点' : '第 2 遍：沿同一路径输出所有最接近结点';
+                phaseSub.textContent = 'Pass 2 / 2';
+            }
+
+            // 变量监视器
+            varK.textContent = targetK;
+            varMinDiff.textContent = st.minDiff !== null ? st.minDiff : '-';
+            cardMinDiff.className = 'var-card' + (st.minDiffUpdated ? ' hl-update' : '');
+            varCur.textContent = st.activeId !== null && nodeMap[st.activeId] ? nodeMap[st.activeId].data : '-';
+            varD.textContent = st.curD !== null ? st.curD : '-';
+
+            // 模拟终端输出
+            if (!st.printedHeader) {
+                termOutput.textContent = '（第 1 遍正在计算全局最小差值 minDiff...）';
+            } else {
+                const nodesStr = st.printedVals.length ? st.printedVals.join(' ') : '（等待匹配结点...）';
+                termOutput.innerHTML = `最小绝对值差为: <strong>${st.minDiff}</strong><br>对应结点关键字为: <strong>${nodesStr}</strong>`;
+            }
+
+            // 递归栈 / 路径轨迹条
+            if (mode === 'A') {
+                traceTitle.textContent = '📚 递归调用栈 (Call Stack)';
+                traceSub.textContent = `当前栈深 ${st.stack.length}`;
+                if (st.stack.length === 0) {
+                    traceChips.innerHTML = '<span style="font-size:11.5px;color:#94a3b8;">（栈空）</span>';
+                } else {
+                    traceChips.innerHTML = st.stack.map((f, idx) => {
+                        const isTop = idx === st.stack.length - 1;
+                        return `${idx > 0 ? '<span class="t-arrow">→</span>' : ''}<span class="t-chip ${isTop ? 'top' : ''}">${f.data}(${f.tag})</span>`;
+                    }).join('');
+                }
+            } else {
+                traceTitle.textContent = '🧭 BST 单行道查找轨迹（零递归）';
+                traceSub.textContent = `路径长度 ${st.pathIds.length}`;
+                if (st.pathIds.length === 0) {
+                    traceChips.innerHTML = '<span style="font-size:11.5px;color:#94a3b8;">（等待出发）</span>';
+                } else {
+                    traceChips.innerHTML = st.pathIds.map((id, idx) => {
+                        const n = nodeMap[id];
+                        const cls = st.matchedIds.has(id) ? 'matched' : (st.activeId === id ? 'top' : '');
+                        return `${idx > 0 ? '<span class="t-arrow">→</span>' : ''}<span class="t-chip ${cls}">${n.data}</span>`;
+                    }).join('');
+                }
+            }
+
+            // 代码高亮
+            const lines = mode === 'A' ? CODE_A : CODE_B;
+            lines.forEach(l => {
+                const el = document.getElementById(`cl-${l.n}`);
+                const ar = document.getElementById(`ca-${l.n}`);
+                if (!el) return;
+                el.className = 'code-line';
+                ar.textContent = '';
+                if (l.n === st.line) {
+                    el.classList.add(st.lineCls || 'hl-indigo');
+                    ar.textContent = '▶';
+                }
+            });
+
+            // 底部旁白
+            narrationBox.className = 'narration-box' + (st.tone && st.tone !== 'indigo' ? ` tone-${st.tone}` : '');
+            narrTitle.textContent = st.title;
+            narrDesc.textContent = st.desc;
+
+            // 进度与按钮状态
+            stepPill.textContent = `第 ${stepIdx + 1} / ${steps.length} 步`;
+            btnPrev.disabled = stepIdx === 0;
+            btnNext.disabled = stepIdx === steps.length - 1;
+        }
+
+        function renderCodeShell() {
+            const lines = mode === 'A' ? CODE_A : CODE_B;
+            codePanel.innerHTML = lines.map(l => `
+      <div class="code-line" id="cl-${l.n}">
+        <span class="ln">${l.n}</span>
+        <span class="la" id="ca-${l.n}"></span>
+        <span>${l.h}</span>
+      </div>
+    `).join('');
+        }
+
+        function render() {
+            const st = steps[stepIdx];
+            if (!st) return;
+            renderTree(st);
+            renderAxis(st);
+            renderRightAndBottom(st);
+        }
+
+        function rebuild() {
+            stopPlay();
+            errBanner.classList.remove('show');
+            const built = buildBST(PRESETS[currentPreset].vals);
+            treeRoot = built.root;
+            allNodes = built.list;
+            nodeMap = built.map;
+
+            const resA = generateStepsA(treeRoot, targetK);
+            const resB = generateStepsB(treeRoot, targetK);
+
+            if (mode === 'A') {
+                steps = resA.steps;
+                thisModeTotalVisits = resA.totalVisits;
+                otherModeTotalVisits = resB.totalVisits;
+            } else {
+                steps = resB.steps;
+                thisModeTotalVisits = resB.totalVisits;
+                otherModeTotalVisits = resA.totalVisits;
+            }
+
+            renderCodeShell();
+            stepIdx = 0;
+            render();
+        }
+
+        // ==========================================
+        // 播放控制与交互事件
+        // ==========================================
+        function getDelay() {
+            return Math.round(1150 / parseFloat(speedSlider.value));
+        }
+
+        function startPlay() {
+            if (stepIdx >= steps.length - 1) {
+                stepIdx = 0;
+                render();
+            }
+            isPlaying = true;
+            btnPlay.textContent = '⏸ 暂停';
+            btnPlay.classList.add('playing');
+            timer = setInterval(() => {
+                if (stepIdx < steps.length - 1) {
+                    stepIdx++;
+                    render();
+                } else {
+                    stopPlay();
+                }
+            }, getDelay());
+        }
+
+        function stopPlay() {
+            isPlaying = false;
+            clearInterval(timer);
+            timer = null;
+            btnPlay.textContent = '▶ 自动播放';
+            btnPlay.classList.remove('playing');
+        }
+
+        tabModeA.addEventListener('click', () => {
+            if (mode === 'A') return;
+            mode = 'A';
+            tabModeA.classList.add('active-a');
+            tabModeB.classList.remove('active-b');
+            rebuild();
+        });
+
+        tabModeB.addEventListener('click', () => {
+            if (mode === 'B') return;
+            mode = 'B';
+            tabModeB.classList.add('active-b');
+            tabModeA.classList.remove('active-a');
+            rebuild();
+        });
+
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentPreset = btn.dataset.preset;
+                targetK = PRESETS[currentPreset].k;
+                kInput.value = targetK;
+                rebuild();
+            });
+        });
+
+        btnApplyK.addEventListener('click', () => {
+            const raw = kInput.value.trim();
+            if (raw === '' || !/^-?\d+$/.test(raw)) {
+                errBanner.textContent = '请输入 -50 到 100 之间的有效整数 K！';
+                errBanner.classList.add('show');
+                return;
+            }
+            const val = parseInt(raw, 10);
+            if (val < -50 || val > 100) {
+                errBanner.textContent = 'K 值超出展示范围，请输入 -50 到 100 之间的整数！';
+                errBanner.classList.add('show');
+                return;
+            }
+            targetK = val;
+            rebuild();
+        });
+
+        btnReset.addEventListener('click', () => {
+            stopPlay();
+            stepIdx = 0;
+            render();
+        });
+        btnPrev.addEventListener('click', () => {
+            stopPlay();
+            if (stepIdx > 0) {
+                stepIdx--;
+                render();
+            }
+        });
+        btnNext.addEventListener('click', () => {
+            stopPlay();
+            if (stepIdx < steps.length - 1) {
+                stepIdx++;
+                render();
+            }
+        });
+        btnPlay.addEventListener('click', () => {
+            isPlaying ? stopPlay() : startPlay();
+        });
+
+        speedSlider.addEventListener('input', () => {
+            speedLabel.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+            if (isPlaying) {
+                stopPlay();
+                startPlay();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target && e.target.tagName === 'INPUT') return;
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                stopPlay();
+                if (stepIdx < steps.length - 1) {
+                    stepIdx++;
+                    render();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                stopPlay();
+                if (stepIdx > 0) {
+                    stepIdx--;
+                    render();
+                }
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                isPlaying ? stopPlay() : startPlay();
+            }
+        });
+
+        // 启动
+        rebuild();
+    })();
+</script>
+</body>
+</html>
